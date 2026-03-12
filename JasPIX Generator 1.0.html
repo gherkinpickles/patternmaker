@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JasPIX Generator 1.0</title>
+  <title>JasPIX Generator 2.0</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
     body {
-      font-family: Arial, sans-serif;
+      font-family: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
       margin: 0;
       padding: 0;
       background-color: #f5f5f5;
@@ -25,67 +25,32 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 60px;
-      background-color: white;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      height: 50px;
+      background: transparent;
       display: flex;
       align-items: center;
       padding: 0 20px;
       z-index: 1000;
-      justify-content: space-between;
-    }
-
-    .button-container {
-      display: flex;
+      justify-content: flex-end;
       gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
+      pointer-events: none;
     }
 
-    .pattern-color-container {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-left: auto;
-    }
-
-    /* Add these new styles */
-    .pattern-color-container button {
-      white-space: nowrap;
-      padding: 8px 16px;
-    }
-
-    .pattern-color-container label {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    .pattern-color-presets {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .pattern-color-presets button {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      cursor: pointer;
+    .top-bar button {
+      pointer-events: all;
     }
 
     /* Left Sidebar */
     .left-sidebar {
       position: fixed;
-      top: 60px;
-      left: 0;
-      bottom: 0;
-      width: 320px;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: 300px;
       background-color: white;
-      box-shadow: 2px 0 4px rgba(0,0,0,0.1);
+      border: 1px solid #e0e0e0;
+      border-right: none;
+      border-radius: 12px;
       overflow-y: auto;
       padding: 20px;
       z-index: 900;
@@ -93,33 +58,61 @@
     }
 
     .left-sidebar.collapsed {
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% - 16px));
     }
 
     /* Main Content Area */
     .main-content {
-      margin-left: 320px;
-      margin-right: 320px;
-      margin-top: 60px;
-      height: calc(100vh - 60px);
+      position: fixed;
+      inset: 0;
       display: flex;
       justify-content: center;
       align-items: center;
-      background-color: #f5f5f5;
-      transition: margin 0.3s ease;
+      background-color: #F2F2F3;
+      padding-left: 332px;
+      transition: padding-left 0.3s ease;
     }
 
     .canvas-container {
       position: relative;
-      margin: 10px 0 0 0;
-      background-color: white;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
     }
 
+    .canvas-loader {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.75);
+      font-size: 13px;
+      color: #2d2d2d;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .canvas-loader.active {
+      display: flex;
+    }
+
+    .canvas-toast {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #2d2d2d;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      z-index: 11;
+      pointer-events: none;
+    }
+    .canvas-toast.active { display: flex; }
+
     canvas {
-      border: 1px solid #ccc;
       display: block;
-      transform-origin: center;
     }
 
     /* Control Styles */
@@ -136,8 +129,9 @@
     .slider-container label {
       display: block;
       margin-bottom: 5px;
-      font-weight: bold;
+      font-weight: 500;
       font-size: 12px;
+      color: #666;
     }
 
     .slider {
@@ -149,15 +143,15 @@
       padding: 8px 16px;
       border: none;
       border-radius: 4px;
-      background-color: #2a3592;
+      background-color: #2d2d2d;
       color: white;
       cursor: pointer;
       font-size: 12px;
-      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-family: inherit;
     }
 
     button:hover {
-      background-color: #1a2582;
+      background-color: #4d4d4d;
     }
 
     select, input[type="number"], input[type="color"] {
@@ -166,7 +160,7 @@
       border-radius: 4px;
       margin-right: 10px;
       font-size: 12px;
-      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-family: inherit;
     }
 
     .place-container {
@@ -179,7 +173,8 @@
 
     .place-container label {
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 500;
+      color: #666;
       margin-right: 10px;
       white-space: nowrap;
     }
@@ -189,74 +184,38 @@
       padding: 8px;
       border: 1px solid #ccc;
       border-radius: 4px;
-      font-family: Arial, sans-serif;
+      font-family: inherit;
       font-size: 12px;
     }
 
-    .brush-container {
-      margin-bottom: 15px;
+    #generateBtn {
+      padding: 14px 16px;
     }
 
-    #randomizeBtn {
-      background-color: #4CAF50;
+    #addMoreBtn, #explodeBtn {
+      background: transparent;
+      color: #2d2d2d;
+      border: 1.5px solid #2d2d2d;
     }
 
-    #randomizeBtn:hover {
-      background-color: #45a049;
-    }
-
-    #explodeBtn {
-      background-color: #ff4444;
-    }
-
-    #explodeBtn:hover {
-      background-color: #ff2222;
+    #addMoreBtn:hover, #explodeBtn:hover {
+      background: #2d2d2d;
+      color: white;
     }
 
     /* Responsive Design */
     @media (max-width: 1024px) {
-      .left-sidebar {
-        width: 280px;
-      }
-      .main-content {
-        margin-left: 280px;
-      }
-      canvas {
-        transform: scale(0.6);
-      }
+      .left-sidebar { width: 260px; }
+      .main-content { padding-left: 292px; } /* 260 + 16 + 16 */
     }
 
     @media (max-width: 768px) {
-      .left-sidebar {
-        width: 240px;
-      }
-      .main-content {
-        margin-left: 240px;
-      }
-      canvas {
-        transform: scale(0.5);
-      }
-    }
-
-    .toggle-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 15px;
-    }
-
-    .toggle-btn {
-      padding: 8px 16px;
-      border: 1px solid #2a3592;
-      border-radius: 4px;
-      background-color: white;
-      color: #2a3592;
-      cursor: pointer;
-      font-size: 12px;
-      transition: all 0.2s ease;
+      .left-sidebar { width: 220px; }
+      .main-content { padding-left: 252px; } /* 220 + 16 + 16 */
     }
 
     .toggle-btn.active {
-      background-color: #2a3592;
+      background-color: #2d2d2d;
       color: white;
     }
 
@@ -269,37 +228,6 @@
       cursor: not-allowed;
     }
 
-    /* Add this CSS in the <style> section */
-    .right-sidebar {
-        position: fixed;
-        top: 60px;
-        right: 0;
-        bottom: 0;
-        width: 320px;
-        background-color: white;
-        box-shadow: -2px 0 4px rgba(0,0,0,0.1);
-        overflow-y: auto;
-        padding: 20px;
-        z-index: 900;
-        transition: transform 0.3s ease;
-    }
-
-    .right-sidebar.collapsed {
-        transform: translateX(100%);
-    }
-
-    #imagePreview {
-        width: 100%;
-        height: auto;
-        margin-top: 10px;
-        border: 1px solid #ccc;
-    }
-
-    .preview-container {
-        margin-top: 20px;
-    }
-
-    /* Add these new styles */
     .sidebar-handle {
         position: absolute;
         top: 0;
@@ -312,198 +240,203 @@
     }
 
     .sidebar-handle:hover {
-        background-color: #2a3592;
+        background-color: #2d2d2d;
     }
 
     .left-handle {
         right: 0;
     }
 
-    .right-handle {
-        left: 0;
-    }
-
-    /* Add these new styles for the tabs and presets */
-    .tab-container {
+    .color-palette {
         display: flex;
-        margin-bottom: 20px;
-        background: #f5f5f5;
-        padding: 5px;
-        border-radius: 8px;
+        flex-wrap: wrap;
         gap: 5px;
+        margin-top: 6px;
     }
 
-    .tab {
-        flex: 1;
-        padding: 12px;
-        text-align: center;
-        background-color: #ffffff;
+    .palette-swatch {
+        width: 26px;
+        height: 26px;
+        border-radius: 4px;
         cursor: pointer;
-        border: 2px solid #e0e0e0;
-        border-radius: 6px;
-        font-family: "Comic Sans MS", "Comic Sans", cursive;
-        font-size: 14px;
-        color: #666;
-        transition: all 0.2s ease;
+        border: 2px solid transparent;
+        box-sizing: border-box;
+        transition: transform 0.1s ease;
     }
 
-    .tab:hover {
-        background-color: #f0f0f0;
-        border-color: #2a3592;
-        color: #2a3592;
+    .palette-swatch:hover {
+        transform: scale(1.15);
     }
 
-    .tab.active {
-        background-color: #2a3592;
-        color: white;
-        border-color: #2a3592;
-        font-weight: bold;
+    .palette-swatch.selected {
+        outline: 2px solid #2d2d2d;
+        outline-offset: 2px;
     }
 
-    .tab-content {
-        display: none;
-    }
-
-    .tab-content.active {
-        display: block;
-    }
-
-    .preset-section {
-        margin-bottom: 30px;
-    }
-
-    .preset-section h4 {
-        margin-bottom: 15px;
-        font-family: "Comic Sans MS", "Comic Sans", cursive;
-        color: #2a3592;
-        font-size: 16px;
-        border-bottom: 2px solid #2a3592;
-        padding-bottom: 5px;
-    }
-
-    .color-preset {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 15px;
-        padding: 15px;
-        border: 2px solid #eee;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        align-items: center;
-    }
-
-    .color-preset:hover {
-        background-color: #f5f5f5;
-        transform: translateY(-2px);
-        border-color: #2a3592;
-    }
-
-    .color-swatch {
+    .pattern-type-swatch {
         width: 40px;
         height: 40px;
-        border-radius: 6px;
-        border: 2px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        box-sizing: border-box;
+        background-color: #2a2a2a;
+        overflow: hidden;
+        transition: transform 0.1s ease;
     }
 
-    .color-swatches {
+    .pattern-type-swatch:hover {
+        transform: scale(1.1);
+    }
+
+    .pattern-type-swatch.selected {
+        outline: 2px solid #2d2d2d;
+        outline-offset: 2px;
+    }
+
+    .orientation-picker {
         display: flex;
         gap: 8px;
-        flex-grow: 1;
+        margin-bottom: 8px;
     }
 
-    #togglePatternBtn {
-        padding: 8px 16px;
-        border: 2px solid #2a3592;
+    .orientation-btn {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 4px;
+        border: 2px solid #e0e0e0;
         border-radius: 4px;
-        background-color: white;
-        color: #2a3592;
+        background: white;
         cursor: pointer;
-        font-family: "Comic Sans MS", "Comic Sans", cursive;
-        font-size: 14px;
-        transition: all 0.2s ease;
+        font-family: inherit;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #666;
+        transition: border-color 0.1s, color 0.1s;
     }
 
-    #togglePatternBtn:hover {
-        background-color: #f0f0f0;
+    .orientation-btn:hover {
+        border-color: #2d2d2d;
+        color: #2d2d2d;
     }
 
-    #togglePatternBtn.active {
-        background-color: #2a3592;
-        color: white;
+    .orientation-btn.selected {
+        border: 2px solid #2d2d2d;
+        color: #2d2d2d;
+    }
+
+    .orientation-icon {
+        border: 1.5px solid currentColor;
+        border-radius: 1px;
+    }
+
+    .section-title {
+        font-family: inherit;
+        color: #000;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 20px 0 4px 0;
+        text-transform: uppercase;
+    }
+
+    .counter-control {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 6px;
+    }
+
+    .counter-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        font-size: 20px;
+        line-height: 1;
+        border-radius: 4px;
+    }
+
+    #clusterValue {
+        font-size: 20px;
+        font-weight: bold;
+        min-width: 20px;
+        text-align: center;
     }
   </style>
 </head>
 <body>
-  <!-- Top Bar -->
   <div class="top-bar">
-    <div class="button-container">
-      <select id="colorSelect"></select>
-      <button id="generateBtn">Generate Clusters</button>
-      <button id="addMoreBtn">Grow</button>
-      <button id="copySvgBtn">Copy SVG</button>
-    </div>
-    <div class="pattern-color-container">
-      <label>Pattern Color:</label>
-      <div id="patternColorPresets" class="pattern-color-presets">
-        <!-- Color presets will be populated here -->
-      </div>
-      <select id="patternStrokeColorPreset"></select>
-      <input type="color" id="patternStrokeColor" value="#00063D">
-      <!-- Add the pattern overlay controls here -->
-      <button id="togglePatternBtn">Toggle Pattern Overlay</button>
-      <label>
-        <input type="checkbox" id="visibleNodesOnly">
-        Visible Nodes Only
-      </label>
-    </div>
+    <button id="undoBtn" disabled>Undo</button>
+    <button id="copySvgBtn">Copy SVG</button>
   </div>
-
   <!-- Left Sidebar -->
   <div class="left-sidebar">
     <div class="sidebar-handle left-handle"></div>
   <div class="controls">
-    <!-- Add inputs for primitive dimensions and canvas size -->
-    <div class="place-container">
-        <div>
-      <label>Primitive Width (px):</label>
-      <input type="number" id="primitiveWidth" min="10" value="40">
-        </div>
-        <div>
-      <label>Primitive Height (px):</label>
-      <input type="number" id="primitiveHeight" min="10" value="40">
-        </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-size:15px; font-weight:700; color:#000; letter-spacing:-0.3px;">JasPIX Generator 2.0</div>
     </div>
-    <div class="place-container">
-        <div>
-      <label>Canvas Width (px):</label>
-      <input type="number" id="canvasWidth" min="100" value="1200">
-        </div>
-        <div>
-      <label>Canvas Height (px):</label>
-      <input type="number" id="canvasHeight" min="100" value="1200">
-        </div>
+    <div style="margin-bottom:8px;">
+      <button id="randomizeBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0.5" y="0.5" width="13" height="13" rx="2.5" stroke="white" stroke-width="1"/>
+          <circle cx="4" cy="4" r="1" fill="white"/>
+          <circle cx="10" cy="4" r="1" fill="white"/>
+          <circle cx="7" cy="7" r="1" fill="white"/>
+          <circle cx="4" cy="10" r="1" fill="white"/>
+          <circle cx="10" cy="10" r="1" fill="white"/>
+        </svg>
+        I'm Feeling Lucky
+      </button>
+    </div>
+    <h3 class="section-title">Canvas</h3>
+    <div class="orientation-picker">
+      <button class="orientation-btn selected" data-orientation="square" style="justify-content:center;">
+        <span class="orientation-icon" style="width:18px;height:18px;"></span>
+        Square
+      </button>
+      <button class="orientation-btn" data-orientation="horizontal" style="justify-content:center;">
+        <span class="orientation-icon" style="width:24px;height:14px;"></span>
+        Horizontal
+      </button>
+      <button class="orientation-btn" data-orientation="vertical" style="justify-content:center;">
+        <span class="orientation-icon" style="width:14px;height:24px;"></span>
+        Vertical
+      </button>
+    </div>
+    <h3 class="section-title">Clusters</h3>
+    <div class="slider-container">
+      <label>Color Palette:</label>
+      <div id="colorPalette" class="color-palette"></div>
+    </div>
+    <!-- Add inputs for primitive dimensions and canvas size -->
+    <div class="slider-container">
+      <label>Cluster Scale: <span id="primitiveScaleValue">100</span>%</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">10%</span>
+        <input type="range" id="primitiveScale" min="10" max="200" value="100" style="flex:1; margin:0;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">200%</span>
+      </div>
     </div>
     <!-- SLIDERS FOR RANDOM CLUSTER GENERATION -->
     <div class="slider-container">
-      <label>Number of Clusters: <span id="clusterValue">Few (4)</span></label>
-      <input type="range" id="clusterAmount" min="1" max="8" value="4">
+      <label>Number of Clusters:</label>
+      <div class="counter-control">
+        <button id="clusterDown" class="counter-btn">-</button>
+        <span id="clusterValue">4</span>
+        <button id="clusterUp" class="counter-btn">+</button>
+      </div>
+      <input type="hidden" id="clusterAmount" value="4">
     </div>
-    <div class="slider-container">
-      <label>Density: <span id="densityValue">70</span>%</label>
-      <input type="range" id="density" min="30" max="100" value="70">
+    <div style="margin-bottom:8px;">
+      <button id="generateBtn" style="width:100%;">Generate Clusters</button>
     </div>
-    <div class="slider-container">
-      <label>Bottom Bias: <span id="biasValue">50</span>%</label>
-      <input type="range" id="bottomBias" min="0" max="100" value="50">
-    </div>
-    <div class="slider-container">
-      <label>Rectangular Bias: <span id="rectBiasValue">50</span>%</label>
-      <input type="range" id="rectBias" min="0" max="100" value="50">
-    </div>
-    <div class="slider-container">
-      <label>Compactness: <span id="compactnessValue">50</span>%</label>
-      <input type="range" id="compactness" min="0" max="100" value="50">
+    <div style="display:flex; gap:8px; margin-bottom:15px;">
+      <button id="addMoreBtn" style="flex:1;">Grow</button>
+      <button id="explodeBtn" style="flex:1;">Explode</button>
     </div>
       <div class="slider-container hidden-control">
       <label>
@@ -520,247 +453,99 @@
       <input type="number" id="blockH" min="1" max="8" value="1">
     </div>
 
-    <!-- Brush Mode Select, Polygon Button, Corner Color, Node Type -->
-    <div class="brush-container">
-        <div class="toggle-group">
-          <button id="defaultModeBtn" class="toggle-btn active">Default</button>
-          <button id="blockModeBtn" class="toggle-btn">Place Blocks</button>
-          <button id="polygonModeBtn" class="toggle-btn">Draw Polygon</button>
-        </div>
+    <h3 class="section-title">Pattern</h3>
 
-      <label>Corner Color:</label>
-      <select id="cornerColorPreset"></select>
-      <input type="color" id="cornerColor" value="#ff0000">
-
-      <label>Node Type:</label>
-      <select id="nodeType">
-        <option value="corners">Corners</option>
-        <option value="centers">Centers</option>
-      </select>
-    </div>
-
-    <!-- New Sliders and Inputs for Block Brush Size and Polygon Corner Size -->
     <div class="slider-container">
-        <label>Block Brush Size: <span id="blockBrushSizeValue">40</span>px</label>
-        <input type="range" id="blockBrushSize" min="40" max="200" value="40">
-        <input type="number" id="blockBrushSizeInput" min="40" max="200" value="40">
-    </div>
-    <div class="slider-container">
-      <label>Polygon Corner Size: <span id="polygonCornerSizeValue">5</span>px</label>
-      <input type="range" id="polygonCornerSize" min="1" max="20" value="5">
-      <input type="number" id="polygonCornerSizeInput" min="1" max="20" value="5">
-    </div>
-
-      <!-- Pattern Stroke Size Slider -->
-    <div class="slider-container">
-      <label>Pattern Stroke Size: <span id="patternStrokeSizeValue">1</span>px</label>
-      <input type="range" id="patternStrokeSize" min="1" max="10" value="1">
-      <input type="number" id="patternStrokeSizeInput" min="1" max="10" value="1">
-    </div>
-    
-    <!-- Pattern Density Slider -->
-    <div class="slider-container">
-      <label>Pattern Density: <span id="patternDensityValue">100</span>%</label>
-      <input type="range" id="patternDensity" min="0" max="100" value="100">
-      <input type="number" id="patternDensityInput" min="0" max="100" value="100">
-    </div>
-
-      <!-- Pattern Coverage Slider -->
-    <div class="slider-container">
-      <label>Pattern Coverage: <span id="patternCoverageValue">100</span>%</label>
-      <input type="range" id="patternCoverage" min="0" max="100" value="100">
-      <input type="number" id="patternCoverageInput" min="0" max="100" value="100">
-    </div>
-
-    <!-- Add after the Pattern Coverage Slider -->
-    <div class="slider-container">
-      <label>Pattern Rotation Variance: <span id="patternRotationValue">0</span>°</label>
-      <input type="range" id="patternRotation" min="0" max="3" value="0">
-      <input type="number" id="patternRotationInput" min="0" max="3" value="0">
-    </div>
-
-    <div class="place-container">
       <label>Pattern Type:</label>
-      <select id="patternType">
-        <option value="cross">Cross</option>
-        <option value="line">Line</option>
-        <option value="dot">Dot</option>
-        <option value="grid">Grid</option>
-        <option value="diagonal">Diagonal</option>
-        <option value="checkerboard">Checkerboard</option>
-        <option value="stripes">Stripes</option>
-        <option value="crosshatch">Crosshatch</option>
-      </select>
+      <div id="patternTypePalette" class="color-palette"></div>
     </div>
+
+    <div class="slider-container">
+      <label>Pattern Color:</label>
+      <div id="patternColorPalette" class="color-palette"></div>
+    </div>
+
+    <!-- Density Slider -->
+    <div class="slider-container">
+      <label>Density: <span id="patternDensityValue">100</span>%</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">0%</span>
+        <input type="range" id="patternDensity" min="0" max="100" value="100" style="flex:1; margin:0;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">100%</span>
+      </div>
+    </div>
+
+    <!-- Coverage Slider -->
+    <div class="slider-container">
+      <label>Coverage: <span id="patternCoverageValue">100</span>%</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">0%</span>
+        <input type="range" id="patternCoverage" min="0" max="100" value="100" style="flex:1; margin:0;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">100%</span>
+      </div>
+    </div>
+
+    <!-- Rotation Slider -->
+    <div class="slider-container">
+      <label>Rotation Variance: <span id="patternRotationValue">0</span>°</label>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">0°</span>
+        <input type="range" id="patternRotation" min="0" max="3" value="0" style="flex:1; margin:0;">
+        <span style="font-size:11px; color:#888; white-space:nowrap;">270°</span>
+      </div>
+    </div>
+
     </div>
   </div>
 
   <!-- Main Content Area -->
   <div class="main-content">
     <div class="canvas-container">
-  <canvas id="canvas" width="1200" height="1200"></canvas>
+      <div id="canvasLoader" class="canvas-loader">generating...</div>
+      <div id="canvasToast" class="canvas-toast">copied to clipboard</div>
+      <canvas id="canvas" width="1200" height="1200"></canvas>
     </div>
   </div>
 
-  <!-- Right Sidebar -->
-  <div class="right-sidebar">
-    <div class="sidebar-handle right-handle"></div>
-    <div class="tab-container">
-        <button class="tab active" data-tab="reference">Reference Image</button>
-        <button class="tab" data-tab="presets">Color Presets</button>
-    </div>
-    
-    <div class="tab-content active" id="reference-tab">
-        <!-- Existing reference image controls -->
-        <div class="controls">
-            <h3>Reference Image</h3>
-            <input type="file" id="imageUpload" accept="image/*">
-            <div class="preview-container">
-                <img id="imagePreview" style="display: none;">
-            </div>
-            <div class="slider-container">
-                <label>Head Avoidance Strength: <span id="headAvoidanceValue">50</span>%</label>
-                <input type="range" id="headAvoidance" min="0" max="100" value="50">
-            </div>
-            <div class="slider-container">
-                <label>Head Circle Bias: <span id="headCircleValue">0</span>%</label>
-                <input type="range" id="headCircle" min="0" max="100" value="0">
-            </div>
-            <div class="button-group" style="display: flex; gap: 10px; margin-top: 10px;">
-                <button id="refineBtn" style="flex: 1;">Refresh</button>
-            </div>
-        </div>
-    </div>
-    
-    <div class="tab-content" id="presets-tab">
-        <div class="preset-section">
-            <h4>3 Clusters</h4>
-            <div id="presets-3"></div>
-        </div>
-        <div class="preset-section">
-            <h4>4 Clusters</h4>
-            <div id="presets-4"></div>
-        </div>
-        <div class="preset-section">
-            <h4>5 Clusters</h4>
-            <div id="presets-5"></div>
-        </div>
-    </div>
-</div>
 
 <script>
   //==== 1) GLOBAL CONFIG & STATE ==========================================
   // Define the exact color palette from the list
-  const colorPalette = {
-      red: '#FA4028',
-      darkBlueBlue: '#0011A7',
-      risoGreen: '#45FF00',
-      risoYellow: '#F5E12A',
-      lightYellow: '#FFF8BC',
-      risoPink: '#FF66CC',
-      risoBlue: '#0095FF',
-      lightGreenBottom: '#66BC46',
-      darkGreen: '#103A00',
-      midGreen: '#2A7110',
-    darkBlue: '#00063D',
-      darkPurple: '#391E7E',
-      lightPink: '#FFCCC6',
-      lightBlue: '#CEEBFF',
-      lightGreenTop: '#E0FFD4'
-  };
+  const colorPalette = [
+    ['#FFFDFC', '#FFF7F5', '#FFE8E2', '#FFB3A3', '#FA7560', '#FA4028', '#801A10', '#410007'],
+    ['#FFFEEF', '#FFFDD9', '#FFFBB7', '#FFFF06', '#FFF133', '#A69F00', '#60791A'],
+    ['#E6FFD9', '#D5FFC1', '#96FF6F', '#45FF00', '#207A00', '#103A00'],
+    ['#CEEBFF', '#81CBFF', '#0095FF', '#0043D3', '#0011A7', '#00063D'],
+    ['#FAF9FF', '#E7E3F7', '#B5A9E3', '#7C5AC4', '#391E7E', '#1B0E3C'],
+    ['#FFF9FC', '#FFEBF3', '#FFE0F3', '#FFB0DE', '#FF80C8', '#FF60CC', '#5A003C'],
+  ];
 
-  // Color combinations for presets using only the exact colors from the list
-  const colorPresets = {
-      3: [
-          // Original combinations
-          ['darkGreen', 'midGreen', 'lightGreenTop'],
-          ['darkBlueBlue', 'risoBlue', 'lightBlue'],
-          ['red', 'risoPink', 'lightPink'],
-          ['risoGreen', 'lightGreenBottom', 'lightGreenTop'],
-          ['darkPurple', 'risoPink', 'lightPink'],
-          ['darkBlueBlue', 'risoYellow', 'lightYellow'],
-          ['red', 'darkBlue', 'lightBlue'],
-          ['risoGreen', 'risoPink', 'darkPurple'],
-          ['darkGreen', 'risoYellow', 'lightYellow'],
-          ['darkBlue', 'risoBlue', 'lightBlue'],
-          // New combinations
-          ['darkPurple', 'risoBlue', 'lightYellow'],
-          ['red', 'risoGreen', 'lightGreenTop'],
-          ['darkBlueBlue', 'lightPink', 'risoYellow'],
-          ['midGreen', 'risoBlue', 'lightPink'],
-          ['darkGreen', 'risoPink', 'lightBlue'],
-          ['risoGreen', 'darkPurple', 'lightYellow'],
-          ['darkBlue', 'risoPink', 'risoYellow'],
-          ['red', 'lightGreenBottom', 'lightBlue'],
-          ['darkPurple', 'lightGreenTop', 'risoYellow'],
-          ['risoBlue', 'lightPink', 'lightGreenBottom']
-      ],
-      4: [
-          // Original combinations
-          ['darkGreen', 'midGreen', 'lightGreenBottom', 'lightGreenTop'],
-          ['darkBlueBlue', 'risoBlue', 'lightBlue', 'lightYellow'],
-          ['red', 'risoPink', 'lightPink', 'lightYellow'],
-          ['risoGreen', 'darkGreen', 'midGreen', 'lightGreenTop'],
-          ['darkPurple', 'risoPink', 'lightPink', 'lightBlue'],
-          ['darkBlue', 'risoBlue', 'lightBlue', 'lightYellow'],
-          ['red', 'risoPink', 'risoYellow', 'lightYellow'],
-          ['darkGreen', 'risoGreen', 'lightGreenBottom', 'lightGreenTop'],
-          ['darkPurple', 'risoPink', 'lightPink', 'risoYellow'],
-          ['darkBlueBlue', 'risoBlue', 'risoGreen', 'lightGreenTop'],
-          // New combinations
-          ['darkPurple', 'risoBlue', 'lightPink', 'risoGreen'],
-          ['red', 'darkBlue', 'lightBlue', 'lightGreenTop'],
-          ['darkGreen', 'risoYellow', 'lightPink', 'risoBlue'],
-          ['darkPurple', 'lightGreenBottom', 'lightBlue', 'risoYellow'],
-          ['darkBlueBlue', 'risoPink', 'lightGreenTop', 'lightYellow'],
-          ['midGreen', 'risoBlue', 'lightPink', 'darkPurple'],
-          ['red', 'lightGreenBottom', 'risoYellow', 'lightBlue'],
-          ['darkBlue', 'risoGreen', 'lightPink', 'lightYellow'],
-          ['darkGreen', 'risoPink', 'lightBlue', 'risoYellow'],
-          ['risoBlue', 'lightGreenTop', 'lightPink', 'darkPurple']
-      ],
-      5: [
-          // Original combinations
-          ['darkGreen', 'midGreen', 'lightGreenBottom', 'lightGreenTop', 'risoGreen'],
-          ['darkBlueBlue', 'risoBlue', 'lightBlue', 'darkBlue', 'lightYellow'],
-          ['red', 'risoPink', 'lightPink', 'risoYellow', 'lightYellow'],
-          ['darkPurple', 'risoPink', 'lightPink', 'lightBlue', 'lightYellow'],
-          ['darkGreen', 'risoGreen', 'midGreen', 'lightGreenBottom', 'lightGreenTop'],
-          ['darkBlue', 'darkBlueBlue', 'risoBlue', 'lightBlue', 'lightYellow'],
-          ['red', 'risoPink', 'darkPurple', 'lightPink', 'lightYellow'],
-          ['darkGreen', 'risoGreen', 'midGreen', 'lightGreenBottom', 'risoYellow'],
-          ['darkPurple', 'risoPink', 'lightPink', 'risoBlue', 'lightBlue'],
-          ['darkBlueBlue', 'risoBlue', 'risoGreen', 'lightGreenTop', 'lightYellow'],
-          // New combinations
-          ['red', 'darkBlue', 'lightBlue', 'risoGreen', 'lightGreenTop'],
-          ['darkPurple', 'risoBlue', 'lightPink', 'risoYellow', 'lightGreenBottom'],
-          ['darkGreen', 'risoPink', 'lightBlue', 'risoYellow', 'lightGreenTop'],
-          ['darkBlueBlue', 'midGreen', 'lightPink', 'risoGreen', 'lightYellow'],
-          ['red', 'darkPurple', 'lightGreenBottom', 'risoBlue', 'lightYellow'],
-          ['darkBlue', 'risoPink', 'lightGreenTop', 'risoYellow', 'lightBlue'],
-          ['darkGreen', 'risoBlue', 'lightPink', 'midGreen', 'lightYellow'],
-          ['darkPurple', 'risoGreen', 'lightBlue', 'risoPink', 'lightGreenBottom'],
-          ['darkBlueBlue', 'red', 'lightGreenTop', 'risoYellow', 'lightPink'],
-          ['midGreen', 'risoPink', 'lightBlue', 'risoGreen', 'lightYellow']
-      ]
-  };
-
-  let blockSize = parseInt(document.getElementById('primitiveWidth').value);
-  let canvasSize = parseInt(document.getElementById('canvasWidth').value);
-  let gridCount = Math.floor(canvasSize / blockSize);
-  let blockBrushSize = parseInt(document.getElementById('blockBrushSize').value);
-  let polygonCornerSize = parseInt(document.getElementById('polygonCornerSize').value);
+  const BASE_PRIMITIVE = 40;
+  let primitiveScale = 100;
+  let blockSize = BASE_PRIMITIVE;
+  let selectedOrientation = 'square';
+  let canvasWidth = 1200;
+  let canvasHeight = 1200;
+  let gridCountX = Math.floor(canvasWidth / blockSize);
+  let gridCountY = Math.floor(canvasHeight / blockSize);
+  let blockBrushSize = 40;
+  let polygonCornerSize = 5;
   let patternOverlayEnabled = false;
+  let selectedPatternType = null;
   let selectedClusterColor = null;
   let patternStrokeColor = '#ffffff'; // Set default to white
-  document.getElementById('patternStrokeColor').value = '#ffffff'; // Set input default to white
-  let patternStrokeSize = parseInt(document.getElementById('patternStrokeSize').value);
+  const patternStrokeSize = 1;
 
   // "Existing" randomly generated cluster blocks that can be pushed:
   let existingBlocks = [];
 
   // User-placed rectangular blocks (not pushed):
   let userBlocks = [];
+
+  // Cluster seeds saved for primitive scale re-grow (pixel coords + color):
+  let savedClusters = [];
+  let clusterBlockGroups = []; // [{color, blocks}] — one entry per cluster, for SVG export
+  let undoState = null;
 
   // User-drawn polygon shapes (not pushed):
   // Each polygon = { points: [{x,y}, ...], color: "..."}
@@ -780,7 +565,7 @@
   let offsetY  = 0;
 
   // Current color & brush mode
-  let currentColor   = Object.values(colorPalette)[0];
+  let currentColor   = colorPalette[0][0];
   let brushMode      = "default"; // changed from "block" to "default"
   let cornerColor    = "#000000"; // color for node circles
   let nodeType       = "corners"; // "corners" or "centers"
@@ -809,22 +594,8 @@
   // Add to global variables
   let compactnessBias = 50;
 
-  // Add to global variables section
-  let savedConfiguration = null;
-
-  // Add these variables to the global config section
-  let referenceImage = null;
-  let headPosition = null;
-  let headAvoidanceStrength = 50;
-
-  // Add to global variables
-  let headCircleBias = 0;
-
-  // Add these variables to the global config section
   let leftSidebarWidth = 320;
-  let rightSidebarWidth = 320;
   let isDraggingLeft = false;
-  let isDraggingRight = false;
   let startX = 0;
   let startWidth = 0;
 
@@ -837,106 +608,99 @@
   //==== Canvas Setup
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  canvas.width = canvasSize;
-  canvas.height = canvasSize;
+  canvas.width = canvasWidth;
+  canvas.height = canvasHeight;
 
-  // Add this function to calculate the appropriate scale
+  function getSidebarRight() {
+    const sidebar = document.querySelector('.left-sidebar');
+    return sidebar ? sidebar.getBoundingClientRect().right : 332;
+  }
+
   function calculateCanvasScale() {
+    const sidebarRight = getSidebarRight();
+    const gap = 32;
+    const availW = window.innerWidth  - sidebarRight - gap;
+    const availH = window.innerHeight - gap;
+    return Math.min(availW / canvasWidth, availH / canvasHeight, 1);
+  }
+
+  const ORIENTATIONS = {
+    square:     { w: 1200, h: 1200 },
+    horizontal: { w: 1600, h: 900  },
+    vertical:   { w: 900,  h: 1600 },
+  };
+
+  function setOrientation(name) {
+    selectedOrientation = name;
+    const { w, h } = ORIENTATIONS[name];
+    canvasWidth = w;
+    canvasHeight = h;
+    canvas.width = w;
+    canvas.height = h;
+    updateGridCount();
+    patternRandomCache.clear();
+    patternRotationCache.clear();
+    document.querySelectorAll('.orientation-btn').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.orientation === name);
+    });
+    applyCanvasScale();
+    if (existingBlocks.length > 0) {
+      generateClusters();
+    } else {
+      redraw();
+    }
+  }
+
+  document.querySelectorAll('.orientation-btn').forEach(btn => {
+    btn.addEventListener('click', () => setOrientation(btn.dataset.orientation));
+  });
+
+  function applyCanvasScale() {
     const mainContent = document.querySelector('.main-content');
-    const viewportWidth = mainContent.clientWidth;
-    const viewportHeight = mainContent.clientHeight;
-    
-    // Calculate scale based on both width and height constraints
-    const scaleX = (viewportWidth - 40) / canvasSize; // 40px padding
-    const scaleY = (viewportHeight - 40) / canvasSize;
-    
-    // Use the smaller scale to ensure canvas fits both dimensions
-    return Math.min(scaleX, scaleY, 1); // Cap at 1 to prevent enlargement
-  }
-
-  // Set initial scale
-  const initialScale = calculateCanvasScale();
-  canvas.style.transform = `scale(${initialScale})`;
-
-  // Add window resize handler
-  window.addEventListener('resize', () => {
+    const leftSidebar = document.querySelector('.left-sidebar');
+    if (mainContent && leftSidebar && !leftSidebar.classList.contains('collapsed')) {
+      mainContent.style.paddingLeft = getSidebarRight() + 'px';
+    }
     const scale = calculateCanvasScale();
-    canvas.style.transform = `scale(${scale})`;
-  });
+    canvas.style.width  = Math.round(canvasWidth  * scale) + 'px';
+    canvas.style.height = Math.round(canvasHeight * scale) + 'px';
+  }
 
-  // Update blockSize and canvasSize when inputs change
-  document.getElementById('primitiveWidth').addEventListener('input', (e) => {
-    blockSize = parseInt(e.target.value);
+  applyCanvasScale();
+
+  window.addEventListener('resize', applyCanvasScale);
+
+  // Update blockSize when primitive scale changes
+  let primitiveScaleTimer = null;
+  const canvasLoader = document.getElementById('canvasLoader');
+  document.getElementById('primitiveScale').addEventListener('input', (e) => {
+    primitiveScale = parseInt(e.target.value);
+    document.getElementById('primitiveScaleValue').textContent = primitiveScale;
+    blockSize = Math.max(4, Math.round(BASE_PRIMITIVE * primitiveScale / 100));
     updateGridCount();
-    redraw();
-  });
-
-  // Modify the canvas width/height update handler
-  document.getElementById('canvasWidth').addEventListener('input', (e) => {
-    canvasSize = parseInt(e.target.value);
-    canvas.width = canvasSize;
-    canvas.height = canvasSize;
-    updateGridCount();
-    
-    // Update canvas scale
-    const scale = calculateCanvasScale();
-    canvas.style.transform = `scale(${scale})`;
-    
-    generateClusters(); // Regenerate clusters to fill the new canvas size
-    redraw();
-  });
-
-  // Update block brush size
-  function updateBlockBrushSize(value) {
-    blockBrushSize = parseInt(value);
-    document.getElementById('blockBrushSizeValue').textContent = blockBrushSize;
-    document.getElementById('blockBrushSize').value = blockBrushSize;
-    document.getElementById('blockBrushSizeInput').value = blockBrushSize;
-    interactiveBlock.w = blockBrushSize;
-    interactiveBlock.h = blockBrushSize;
-    redraw();
-  }
-
-  document.getElementById('blockBrushSize').addEventListener('input', (e) => {
-    updateBlockBrushSize(e.target.value);
-  });
-
-  document.getElementById('blockBrushSizeInput').addEventListener('input', (e) => {
-    updateBlockBrushSize(e.target.value);
-  });
-
-  // Update polygon corner size
-  function updatePolygonCornerSize(value) {
-    polygonCornerSize = parseInt(value);
-    document.getElementById('polygonCornerSizeValue').textContent = polygonCornerSize;
-    document.getElementById('polygonCornerSize').value = polygonCornerSize;
-    document.getElementById('polygonCornerSizeInput').value = polygonCornerSize;
-    redraw();
-  }
-
-  document.getElementById('polygonCornerSize').addEventListener('input', (e) => {
-    updatePolygonCornerSize(e.target.value);
-  });
-
-  document.getElementById('polygonCornerSizeInput').addEventListener('input', (e) => {
-    updatePolygonCornerSize(e.target.value);
-  });
-
-  // Update pattern stroke size
-  function updatePatternStrokeSize(value) {
-    patternStrokeSize = parseInt(value);
-    document.getElementById('patternStrokeSizeValue').textContent = patternStrokeSize;
-    document.getElementById('patternStrokeSize').value = patternStrokeSize;
-    document.getElementById('patternStrokeSizeInput').value = patternStrokeSize;
-    redraw();
-  }
-
-  document.getElementById('patternStrokeSize').addEventListener('input', (e) => {
-    updatePatternStrokeSize(e.target.value);
-  });
-
-  document.getElementById('patternStrokeSizeInput').addEventListener('input', (e) => {
-    updatePatternStrokeSize(e.target.value);
+    if (primitiveScaleTimer) clearTimeout(primitiveScaleTimer);
+    if (savedClusters.length > 0) {
+      canvasLoader.classList.add('active');
+      primitiveScaleTimer = setTimeout(() => {
+        primitiveScaleTimer = null;
+        saveUndoState();
+        existingBlocks = [];
+        clusterBlockGroups = [];
+        savedClusters.forEach(seed => {
+          const gx = Math.max(0, Math.min(Math.round(seed.px / blockSize), gridCountX - 1));
+          const gy = Math.max(0, Math.min(Math.round(seed.py / blockSize), gridCountY - 1));
+          const blocks = growCluster(gx, gy, seed.color);
+          existingBlocks.push(...blocks);
+          clusterBlockGroups.push({ color: seed.color, blocks });
+        });
+        patternRandomCache.clear();
+        patternRotationCache.clear();
+        redraw();
+        canvasLoader.classList.remove('active');
+      }, 120);
+    } else {
+      redraw();
+    }
   });
 
   // Add this function after the existing color-related functions
@@ -999,298 +763,306 @@
       return uniqueColors.sort((a, b) => getBrightness(b) - getBrightness(a))[0];
   }
 
-  // Update the canvas mousedown event handler
-  canvas.addEventListener('mousedown', (e) => {
-      if (patternOverlayEnabled) {
-          const { x, y } = getMousePos(e);
-          // Find the block at the mouse position
-          const block = existingBlocks.find(b => isInsideRect(x, y, b));
-          if (block) {
-              selectedClusterColor = block.color;
-              currentColor = block.color;
-              colorSelect.value = block.color;
-              
-              // Always set pattern color to white unless manually selected
-              if (!patternColorManuallySelected) {
-                  patternStrokeColor = '#ffffff';
-                  document.getElementById('patternStrokeColor').value = '#ffffff';
-              }
-              
-              redraw();
-          }
-          return;
-      }
-      
-      // Rest of the existing mousedown handler...
-  });
 
-  // Update the toggle pattern button event listener
-  document.getElementById('togglePatternBtn').addEventListener('click', () => {
-    patternOverlayEnabled = !patternOverlayEnabled;
-      const toggleBtn = document.getElementById('togglePatternBtn');
-      toggleBtn.classList.toggle('active');
-      toggleBtn.style.backgroundColor = patternOverlayEnabled ? '#2a3592' : 'white';
-      toggleBtn.style.color = patternOverlayEnabled ? 'white' : '#2a3592';
-      
-      if (!patternOverlayEnabled) {
-          selectedClusterColor = null;
-          patternColorManuallySelected = false;
-      } else {
-          // When enabling, don't select any cluster initially
-          selectedClusterColor = null;
-          // Set pattern color to white unless manually selected
-          if (!patternColorManuallySelected) {
-              patternStrokeColor = '#ffffff';
-              document.getElementById('patternStrokeColor').value = '#ffffff';
-          }
-      }
-      
-      canvas.style.cursor = patternOverlayEnabled ? 'pointer' : 'default';
-      
-    redraw();
-  });
-
-  // Update pattern color picker event listener
-  document.getElementById('patternStrokeColor').addEventListener('input', (e) => {
-    patternStrokeColor = e.target.value;
-    patternColorManuallySelected = true;
-    redraw();
-  });
 
   // Update pattern density
+  document.getElementById('patternDensity').addEventListener('pointerdown', () => saveUndoState());
   document.getElementById('patternDensity').addEventListener('input', function(e) {
     patternDensity = parseInt(e.target.value);
     document.getElementById('patternDensityValue').textContent = patternDensity;
-    document.getElementById('patternDensityInput').value = patternDensity;
     redraw();
   });
 
-  document.getElementById('patternDensityInput').addEventListener('input', function(e) {
-    patternDensity = parseInt(e.target.value);
-    document.getElementById('patternDensity').value = patternDensity;
-    document.getElementById('patternDensityValue').textContent = patternDensity;
-    redraw();
-  });
+  function generatePatternPreviewSVG(type, size) {
+    const sp = size / 4;
+    const sw = 1.5;
+    const c = '#ffffff';
+    const parts = [];
+    switch (type) {
+      case 'cross':
+        for (let i = sp/2; i < size; i += sp)
+          for (let j = sp/2; j < size; j += sp) {
+            const arm = sp * 0.35;
+            parts.push(`<path d="M${i-arm},${j} h${arm*2} M${i},${j-arm} v${arm*2}" stroke="${c}" stroke-width="${sw}" fill="none"/>`);
+          }
+        break;
+      case 'line':
+        for (let j = sp/2; j < size; j += sp)
+          parts.push(`<line x1="0" y1="${j}" x2="${size}" y2="${j}" stroke="${c}" stroke-width="${sw}"/>`);
+        break;
+      case 'dot':
+        for (let i = sp/2; i < size; i += sp)
+          for (let j = sp/2; j < size; j += sp)
+            parts.push(`<circle cx="${i}" cy="${j}" r="2" fill="${c}"/>`);
+        break;
+      case 'grid':
+        for (let i = 0; i <= size; i += sp)
+          parts.push(`<line x1="${i}" y1="0" x2="${i}" y2="${size}" stroke="${c}" stroke-width="${sw}"/>`);
+        for (let j = 0; j <= size; j += sp)
+          parts.push(`<line x1="0" y1="${j}" x2="${size}" y2="${j}" stroke="${c}" stroke-width="${sw}"/>`);
+        break;
+      case 'diagonal':
+        for (let i = -size; i < size * 2; i += sp)
+          parts.push(`<line x1="${i}" y1="0" x2="${i+size}" y2="${size}" stroke="${c}" stroke-width="${sw}"/>`);
+        break;
+      case 'checkerboard':
+        for (let i = 0; i < size; i += sp)
+          for (let j = 0; j < size; j += sp)
+            if ((i/sp + j/sp) % 2 === 0)
+              parts.push(`<rect x="${i}" y="${j}" width="${sp}" height="${sp}" fill="${c}"/>`);
+        break;
+      case 'stripes':
+        for (let i = sp/2; i < size; i += sp)
+          parts.push(`<line x1="${i}" y1="0" x2="${i}" y2="${size}" stroke="${c}" stroke-width="${sw}"/>`);
+        break;
+      case 'crosshatch':
+        for (let i = 0; i <= size; i += sp)
+          parts.push(`<line x1="${i}" y1="0" x2="${i}" y2="${size}" stroke="${c}" stroke-width="${sw}"/>`);
+        for (let j = 0; j <= size; j += sp)
+          parts.push(`<line x1="0" y1="${j}" x2="${size}" y2="${j}" stroke="${c}" stroke-width="${sw}"/>`);
+        for (let i = -size; i < size * 2; i += sp)
+          parts.push(`<line x1="${i}" y1="0" x2="${i+size}" y2="${size}" stroke="${c}" stroke-width="${sw}"/>`);
+        break;
+    }
+    return `<svg width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" style="display:block">${parts.join('')}</svg>`;
+  }
 
-  // Add immediate pattern type update
-  document.getElementById('patternType').addEventListener('change', function() {
-    redraw();
-  });
+  function buildPatternTypePalette() {
+    const palette = document.getElementById('patternTypePalette');
+    palette.innerHTML = '';
+
+    // "None" swatch — removes pattern overlay (first, default selected)
+    const noneSwatch = document.createElement('div');
+    noneSwatch.className = 'pattern-type-swatch selected';
+    noneSwatch.style.backgroundColor = '#ffffff';
+    noneSwatch.style.border = '2px solid #ccc';
+    noneSwatch.title = 'none';
+    noneSwatch.dataset.type = 'none';
+    noneSwatch.innerHTML = `<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" style="display:block">
+      <line x1="2" y1="2" x2="38" y2="38" stroke="#ff4444" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+    noneSwatch.addEventListener('click', () => {
+      saveUndoState();
+      palette.querySelectorAll('.pattern-type-swatch').forEach(s => s.classList.remove('selected'));
+      noneSwatch.classList.add('selected');
+      patternOverlayEnabled = false;
+      redraw();
+    });
+    palette.appendChild(noneSwatch);
+
+    const types = ['cross', 'line', 'dot', 'grid', 'diagonal', 'checkerboard', 'stripes', 'crosshatch'];
+    types.forEach(type => {
+      const swatch = document.createElement('div');
+      swatch.className = 'pattern-type-swatch';
+      if (type === selectedPatternType) swatch.classList.add('selected');
+      swatch.title = type;
+      swatch.dataset.type = type;
+      swatch.innerHTML = generatePatternPreviewSVG(type, 40);
+      swatch.addEventListener('click', () => {
+        saveUndoState();
+        palette.querySelectorAll('.pattern-type-swatch').forEach(s => s.classList.remove('selected'));
+        swatch.classList.add('selected');
+        selectedPatternType = type;
+        patternOverlayEnabled = true;
+        redraw();
+      });
+      palette.appendChild(swatch);
+    });
+  }
+
+  buildPatternTypePalette();
 
   // Update pattern coverage event listeners
+  document.getElementById('patternCoverage').addEventListener('pointerdown', () => saveUndoState());
   document.getElementById('patternCoverage').addEventListener('input', function(e) {
     patternCoverage = parseInt(e.target.value);
     document.getElementById('patternCoverageValue').textContent = patternCoverage;
-    document.getElementById('patternCoverageInput').value = patternCoverage;
-    patternRandomCache.clear(); // Clear cache when coverage changes
+    patternRandomCache.clear();
     redraw();
   });
 
-  document.getElementById('patternCoverageInput').addEventListener('input', function(e) {
-    patternCoverage = parseInt(e.target.value);
-    document.getElementById('patternCoverage').value = patternCoverage;
-    document.getElementById('patternCoverageValue').textContent = patternCoverage;
-    patternRandomCache.clear(); // Clear cache when coverage changes
-    redraw();
-  });
-
-  // Add event listener for the visibility toggle
-  document.getElementById('visibleNodesOnly').addEventListener('change', function(e) {
-    visibleNodesOnly = e.target.checked;
-    patternRandomCache.clear(); // Clear cache when visibility mode changes
-    redraw();
-  });
-
-  // Add event listeners after other slider listeners
+  document.getElementById('patternRotation').addEventListener('pointerdown', () => saveUndoState());
   document.getElementById('patternRotation').addEventListener('input', function(e) {
     patternRotation = parseInt(e.target.value);
     document.getElementById('patternRotationValue').textContent = patternRotation * 90;
-    document.getElementById('patternRotationInput').value = patternRotation;
-    patternRotationCache.clear(); // Clear cache when rotation changes
-    redraw();
-  });
-
-  document.getElementById('patternRotationInput').addEventListener('input', function(e) {
-    patternRotation = parseInt(e.target.value);
-    document.getElementById('patternRotation').value = patternRotation;
-    document.getElementById('patternRotationValue').textContent = patternRotation * 90;
-    patternRotationCache.clear(); // Clear cache when rotation changes
+    patternRotationCache.clear();
     redraw();
   });
 
   function updateGridCount() {
-    gridCount = Math.floor(canvasSize / blockSize);
+    gridCountX = Math.floor(canvasWidth / blockSize);
+    gridCountY = Math.floor(canvasHeight / blockSize);
   }
 
-  //==== 2) UI ELEMENTS ====================================================
-  // Color select for block/polygon fill
-  const colorSelect = document.getElementById('colorSelect');
-  Object.entries(colorPalette).forEach(([name, color]) => {
-    const opt = document.createElement('option');
-    opt.value = color;
-    opt.textContent = name;
-    opt.style.backgroundColor = color;
-    // Add color swatch to option text
-    opt.innerHTML = `<span style="display: inline-block; width: 12px; height: 12px; background-color: ${color}; margin-right: 5px; vertical-align: middle;"></span>${name}`;
-    colorSelect.appendChild(opt);
-  });
+  function saveUndoState() {
+    undoState = {
+      existingBlocks: existingBlocks.map(b => ({ ...b })),
+      clusterBlockGroups: clusterBlockGroups.map(g => ({ color: g.color, blocks: g.blocks.map(b => ({ ...b })) })),
+      savedClusters: savedClusters.map(s => ({ ...s })),
+      patternOverlayEnabled,
+      selectedPatternType,
+      patternStrokeColor,
+      patternDensity,
+      patternCoverage,
+      patternRotation,
+      patternRandomCache: new Map(patternRandomCache),
+      patternRotationCache: new Map(patternRotationCache),
+    };
+    document.getElementById('undoBtn').disabled = false;
+  }
 
-  // Add some CSS to style the dropdown
-  const style = document.createElement('style');
-  style.textContent = `
-    #colorSelect {
-        padding-left: 5px;
-        background-color: white;
-    }
-    #colorSelect option {
-        padding: 5px;
-    }
-`;
-  document.head.appendChild(style);
+  function applyUndo() {
+    if (!undoState) return;
+    existingBlocks = undoState.existingBlocks;
+    clusterBlockGroups = undoState.clusterBlockGroups;
+    savedClusters = undoState.savedClusters;
+    patternOverlayEnabled = undoState.patternOverlayEnabled;
+    selectedPatternType = undoState.selectedPatternType;
+    patternStrokeColor = undoState.patternStrokeColor;
+    patternDensity = undoState.patternDensity;
+    patternCoverage = undoState.patternCoverage;
+    patternRotation = undoState.patternRotation;
+    patternRandomCache = undoState.patternRandomCache;
+    patternRotationCache = undoState.patternRotationCache;
 
-  colorSelect.addEventListener('change', (e) => {
-    currentColor = e.target.value;
-  });
+    // Sync slider DOM
+    document.getElementById('patternDensity').value = patternDensity;
+    document.getElementById('patternDensityValue').textContent = patternDensity;
+    document.getElementById('patternCoverage').value = patternCoverage;
+    document.getElementById('patternCoverageValue').textContent = patternCoverage;
+    document.getElementById('patternRotation').value = patternRotation;
+    document.getElementById('patternRotationValue').textContent = patternRotation * 90;
 
-  // Sliders -> label updates
-  ['clusterAmount', 'density', 'bottomBias', 'rectBias'].forEach(id => {
-    const slider    = document.getElementById(id);
-    const valueSpan = document.getElementById(id + 'Value');
-    slider.addEventListener('input', () => {
-      valueSpan.textContent = slider.value;
+    // Sync pattern type swatch
+    const typeKey = patternOverlayEnabled ? selectedPatternType : 'none';
+    document.querySelectorAll('.pattern-type-swatch').forEach(s => {
+      s.classList.toggle('selected', s.dataset.type === typeKey);
     });
-  });
 
-  // Replace the brush mode select event listener with these toggle button handlers
-  const defaultModeBtn = document.getElementById('defaultModeBtn');
-  const blockModeBtn = document.getElementById('blockModeBtn');
-  const polygonModeBtn = document.getElementById('polygonModeBtn');
+    // Sync pattern color swatch
+    document.querySelectorAll('#patternColorPalette .palette-swatch').forEach(s => {
+      s.classList.toggle('selected', s.dataset.color === patternStrokeColor);
+    });
 
-  defaultModeBtn.addEventListener('click', () => {
-    brushMode = 'default';
-    defaultModeBtn.classList.add('active');
-    blockModeBtn.classList.remove('active');
-    polygonModeBtn.classList.remove('active');
-    // Clear any partial polygon
-      currentPolygon = [];
-      drawingPolygon = false;
+    undoState = null;
     redraw();
-  });
+    document.getElementById('undoBtn').disabled = true;
+  }
 
-  blockModeBtn.addEventListener('click', () => {
-    brushMode = 'block';
-    defaultModeBtn.classList.remove('active');
-    blockModeBtn.classList.add('active');
-    polygonModeBtn.classList.remove('active');
-    // Clear any partial polygon
-    currentPolygon = [];
-    drawingPolygon = false;
-    redraw();
-  });
+  function debounce(fn, delay) {
+    let timer;
+    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); };
+  }
+  const debouncedGenerate = debounce(() => { if (existingBlocks.length > 0) generateClusters(); }, 180);
 
-  polygonModeBtn.addEventListener('click', () => {
-    brushMode = 'polygon';
-    defaultModeBtn.classList.remove('active');
-    blockModeBtn.classList.remove('active');
-    polygonModeBtn.classList.add('active');
-    redraw();
-  });
+  //==== 2) UI ELEMENTS ====================================================
+  // Color palette — multi-select swatches
+  const selectedColors = new Set();
 
-  // Corner Color
-  const cornerColorInput = document.getElementById('cornerColor');
-  cornerColorInput.addEventListener('input', (e) => {
-    cornerColor = e.target.value;
-    redraw();
-  });
+  function buildColorPalette() {
+    const palette = document.getElementById('colorPalette');
+    palette.innerHTML = '';
+    palette.style.flexWrap = 'nowrap';
+    palette.style.flexDirection = 'column';
+    colorPalette.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.style.cssText = 'display:flex; flex-direction:row; gap:5px;';
+      row.forEach(color => {
+        const swatch = document.createElement('div');
+        swatch.className = 'palette-swatch';
+        swatch.style.backgroundColor = color;
+        swatch.title = color;
+        swatch.dataset.color = color;
+        if (selectedColors.has(color)) swatch.classList.add('selected');
+        swatch.addEventListener('click', () => {
+          if (selectedColors.has(color)) {
+            selectedColors.delete(color);
+            swatch.classList.remove('selected');
+          } else {
+            selectedColors.add(color);
+            swatch.classList.add('selected');
+          }
+          currentColor = color;
+        });
+        rowEl.appendChild(swatch);
+      });
+      palette.appendChild(rowEl);
+    });
+  }
 
-  // Node Type
-  const nodeTypeSelect = document.getElementById('nodeType');
-  nodeTypeSelect.addEventListener('change', (e) => {
-    nodeType = e.target.value;
-    // If we were in the middle of drawing a polygon, we might break
-    // the chain of valid points if we suddenly switch node type. So
-    // we can reset the polygon:
-    currentPolygon = [];
-    drawingPolygon = false;
+  buildColorPalette();
 
-    redraw();
-  });
+  function buildPatternColorPalette() {
+    const palette = document.getElementById('patternColorPalette');
+    palette.innerHTML = '';
+    palette.style.flexWrap = 'nowrap';
+    palette.style.flexDirection = 'column';
+
+    let whiteSwatch;
+    colorPalette.forEach((row, rowIndex) => {
+      const rowEl = document.createElement('div');
+      rowEl.style.cssText = 'display:flex; flex-direction:row; gap:5px;';
+
+      if (rowIndex === 0) {
+        whiteSwatch = document.createElement('div');
+        whiteSwatch.className = 'palette-swatch selected';
+        whiteSwatch.style.backgroundColor = '#ffffff';
+        whiteSwatch.style.border = '1px solid #ccc';
+        whiteSwatch.title = 'white';
+        whiteSwatch.dataset.color = '#ffffff';
+        whiteSwatch.addEventListener('click', () => {
+          saveUndoState();
+          palette.querySelectorAll('.palette-swatch').forEach(s => s.classList.remove('selected'));
+          whiteSwatch.classList.add('selected');
+          patternStrokeColor = '#ffffff';
+          redraw();
+        });
+        rowEl.appendChild(whiteSwatch);
+      }
+
+      row.forEach(color => {
+        const swatch = document.createElement('div');
+        swatch.className = 'palette-swatch';
+        swatch.style.backgroundColor = color;
+        swatch.title = color;
+        swatch.dataset.color = color;
+        swatch.addEventListener('click', () => {
+          saveUndoState();
+          if (swatch.classList.contains('selected')) {
+            swatch.classList.remove('selected');
+            whiteSwatch.classList.add('selected');
+            patternStrokeColor = '#ffffff';
+          } else {
+            palette.querySelectorAll('.palette-swatch').forEach(s => s.classList.remove('selected'));
+            swatch.classList.add('selected');
+            patternStrokeColor = color;
+          }
+          redraw();
+        });
+        rowEl.appendChild(swatch);
+      });
+      palette.appendChild(rowEl);
+    });
+  }
+
+  buildPatternColorPalette();
 
   // Buttons
-  document.getElementById('generateBtn').addEventListener('click', generateClusters);
+  document.getElementById('generateBtn').addEventListener('click', () => generateClusters());
+  document.getElementById('undoBtn').addEventListener('click', applyUndo);
+
   document.getElementById('copySvgBtn').addEventListener('click', () => {
     const svg = generateFullSVG();
     navigator.clipboard.writeText(svg).then(() => {
-      alert('SVG copied to clipboard!');
+      const toast = document.getElementById('canvasToast');
+      toast.classList.add('active');
+      setTimeout(() => toast.classList.remove('active'), 1500);
     }).catch(err => {
       console.error('Could not copy SVG: ', err);
     });
   });
 
   //==== 3) CANVAS EVENTS ==================================================
-  canvas.addEventListener('mousedown', (e) => {
-    if (patternOverlayEnabled) {
-        const { x, y } = getMousePos(e);
-        // Find the block at the mouse position
-        const block = existingBlocks.find(b => isInsideRect(x, y, b));
-        if (block) {
-            selectedClusterColor = block.color;
-            currentColor = block.color; // Update current color to match selected cluster
-            colorSelect.value = block.color; // Update color select dropdown
-            patternStrokeColor = block.color; // Also update pattern stroke color
-            document.getElementById('patternStrokeColor').value = block.color; // Update pattern color input
-            redraw();
-        }
-        return; // Prevent other mouse interactions when pattern overlay is enabled
-    }
-
-    const { x, y } = getMousePos(e);
-
-    // Check if inside interactive block
-    if (isInsideRect(x, y, interactiveBlock)) {
-      // Start dragging the interactive block
-      dragging = true;
-        offsetX = x - interactiveBlock.x;
-        offsetY = y - interactiveBlock.y;
-      return; // skip other logic
-    }
-
-    // If not dragging the interactive block...
-    if (brushMode === "block") {
-      placeBlockAt(x, y);
-    }
-    else if (brushMode === "polygon") {
-      // Start or continue drawing a polygon
-      drawingPolygon = true;
-      // Attempt to snap to a node (corners or centers, orthonormal edges only)
-      const nodeList = getAllBlockNodes(nodeType);
-      const snappedPt = snapToNode(x, y, nodeList, SNAP_DIST);
-
-      if (snappedPt) {
-        currentPolygon.push(snappedPt);
-      }
-
-      redraw();
-    }
-  });
-
-  canvas.addEventListener('mousemove', (e) => {
-    if (dragging) {
-      const { x, y } = getMousePos(e);
-      // Move the interactive block
-      interactiveBlock.x = x - offsetX;
-      interactiveBlock.y = y - offsetY;
-
-      // push existing blocks away
-      pushGrid(interactiveBlock, existingBlocks);
-
-      redraw();
-    }
-  });
-
-  canvas.addEventListener('mouseup', () => {
-    dragging = false;
-  });
 
   //==== 4) PLACE A RECTANGULAR BLOCK ======================================
   function placeBlockAt(px, py) {
@@ -1309,7 +1081,7 @@
             const y = (gy + j) * blockSize;
 
             // Don't place blocks outside canvas bounds
-            if (x + blockSize <= canvasSize && y + blockSize <= canvasSize) {
+            if (x + blockSize <= canvasWidth && y + blockSize <= canvasHeight) {
                 // Always add to existingBlocks when pattern overlay is enabled
                 if (patternOverlayEnabled) {
                     existingBlocks.push({
@@ -1375,175 +1147,83 @@
   }
 
   //==== 6) RANDOM CLUSTER GENERATION ======================================
-  // Update the getStartPosition function to better spread clusters
   function getStartPosition(existingPositions = []) {
-    if (referenceImage) {
-        // When reference image exists, divide canvas into sectors and place clusters in different sectors
-        const sectors = [
-            { x: 0, y: 0, w: canvasSize/2, h: canvasSize/2 },           // top-left
-            { x: canvasSize/2, y: 0, w: canvasSize/2, h: canvasSize/2 }, // top-right
-            { x: 0, y: canvasSize/2, w: canvasSize/2, h: canvasSize/2 }, // bottom-left
-            { x: canvasSize/2, y: canvasSize/2, w: canvasSize/2, h: canvasSize/2 } // bottom-right
-        ];
-        
-        // Find available sectors (not yet used by other clusters)
-        const usedSectors = new Set();
-        existingPositions.forEach(pos => {
-            const sectorIndex = sectors.findIndex(s => 
-                pos.x >= s.x && pos.x < s.x + s.w &&
-                pos.y >= s.y && pos.y < s.y + s.h
-            );
-            if (sectorIndex !== -1) usedSectors.add(sectorIndex);
-        });
-        
-        // Try to find a position in an unused sector first
-        const availableSectors = sectors.filter((_, i) => !usedSectors.has(i));
-        const sector = availableSectors.length > 0 ? 
-            availableSectors[Math.floor(Math.random() * availableSectors.length)] :
-            sectors[Math.floor(Math.random() * sectors.length)];
-        
-        // Try multiple times to find a valid position within the chosen sector
-        let attempts = 0;
-        const maxAttempts = 50;
-        
-        while (attempts < maxAttempts) {
-            const gx = Math.floor((sector.x + Math.random() * sector.w) / blockSize);
-            const gy = Math.floor((sector.y + Math.random() * sector.h) / blockSize);
-            
-            if (!isNearHead(gx * blockSize, gy * blockSize)) {
-                // Check minimum distance from other clusters
-                let tooClose = false;
-                existingPositions.forEach(pos => {
-                    const dx = pos.x - (gx * blockSize);
-                    const dy = pos.y - (gy * blockSize);
-                    const dist = Math.sqrt(dx*dx + dy*dy);
-                    if (dist < blockSize * 8) { // Increased minimum separation
-                        tooClose = true;
-                    }
-                });
-                
-                if (!tooClose) {
-                    return { x: gx, y: gy };
-                }
-            }
-            attempts++;
-        }
-    }
-    
-    // Fallback to original position finding logic
     let attempts = 0;
     const maxAttempts = 100;
-    
     while (attempts < maxAttempts) {
-        const gx = Math.floor(Math.random() * gridCount);
-        const gy = Math.floor(Math.random() * gridCount);
-        
-        if (!isNearHead(gx * blockSize, gy * blockSize)) {
-            let tooClose = false;
-            existingPositions.forEach(pos => {
-                const dx = pos.x - (gx * blockSize);
-                const dy = pos.y - (gy * blockSize);
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                if (dist < blockSize * 8) {
-                    tooClose = true;
-                }
-            });
-            
-            if (!tooClose) {
-                return { x: gx, y: gy };
-            }
-        }
+        const gx = Math.floor(Math.random() * gridCountX);
+        const gy = Math.floor(Math.random() * gridCountY);
+        let tooClose = false;
+        existingPositions.forEach(pos => {
+            const dx = pos.x - (gx * blockSize);
+            const dy = pos.y - (gy * blockSize);
+            if (Math.sqrt(dx*dx + dy*dy) < blockSize * 8) tooClose = true;
+        });
+        if (!tooClose) return { x: gx, y: gy };
         attempts++;
     }
-    
-    // If all attempts fail, return a position far from the head
-    if (headPosition) {
-        let bestDist = 0;
-        let bestPos = { x: 0, y: 0 };
-        
-        for (let x = 0; x < gridCount; x++) {
-            for (let y = 0; y < gridCount; y++) {
-                const dx = (x * blockSize) - (headPosition.x + headPosition.width/2);
-                const dy = (y * blockSize) - (headPosition.y + headPosition.height/2);
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                
-                if (dist > bestDist) {
-                    bestDist = dist;
-                    bestPos = { x, y };
-                }
-            }
-        }
-        return bestPos;
-    }
-    
     return {
-        x: Math.floor(Math.random() * gridCount),
-        y: Math.floor(Math.random() * gridCount)
+        x: Math.floor(Math.random() * gridCountX),
+        y: Math.floor(Math.random() * gridCountY)
     };
   }
 
   // Update the generateClusters function to use the new positioning
-  function generateClusters() {
+  function generateClusters(useAllColors = false) {
+    if (existingBlocks.length > 0) saveUndoState();
     const clusterCount = parseInt(document.getElementById('clusterAmount').value);
     existingBlocks = [];
-    
+
     // Generate cluster positions and colors
     const clusters = [];
     const usedColors = new Set();
-    const colorKeys = Object.keys(colorPalette);
+    const allColors = colorPalette.flat();
+    const colorPool = (useAllColors || selectedColors.size === 0)
+      ? allColors
+      : allColors.filter(c => selectedColors.has(c));
     const existingPositions = [];
-    
+
     // Create exactly clusterCount clusters
     while (clusters.length < clusterCount) {
-        // Get position that avoids head area and spreads from other clusters
         const position = getStartPosition(existingPositions);
         existingPositions.push({
             x: position.x * blockSize,
             y: position.y * blockSize
         });
-        
-        // Get a random unused color
-        let availableColors = colorKeys.filter(key => !usedColors.has(colorPalette[key]));
+
+        let availableColors = colorPool.filter(c => !usedColors.has(c));
         if (availableColors.length === 0) {
-            availableColors = colorKeys;
+            availableColors = colorPool;
             usedColors.clear();
         }
-        const randomColorKey = availableColors[Math.floor(Math.random() * availableColors.length)];
-        usedColors.add(colorPalette[randomColorKey]);
-        
+        const randomColor = availableColors[Math.floor(Math.random() * availableColors.length)];
+        usedColors.add(randomColor);
+
         clusters.push({
             x: position.x,
             y: position.y,
-            color: colorPalette[randomColorKey]
+            color: randomColor
         });
     }
     
+    // Save seeds as pixel coords so primitive scale can re-grow without changing colors
+    savedClusters = clusters.map(c => ({
+        px: c.x * blockSize,
+        py: c.y * blockSize,
+        color: c.color
+    }));
+
     // Grow clusters
+    clusterBlockGroups = [];
     clusters.forEach(cluster => {
         const blocks = growCluster(cluster.x, cluster.y, cluster.color);
         existingBlocks.push(...blocks);
+        clusterBlockGroups.push({ color: cluster.color, blocks });
     });
-
-    // Save configuration
-    savedConfiguration = {
-        clusters: clusters,
-        blocks: existingBlocks.map(block => ({
-            x: block.x,
-            y: block.y,
-            w: block.w,
-            h: block.h,
-            color: block.color,
-            originalColor: block.color
-        }))
-    };
-    
-    // Apply head avoidance immediately after generation
-    if (headPosition) {
-        adjustBlocksForHead();
-    }
 
     populateColorPresets();
     redraw();
+    document.getElementById('generateBtn').textContent = 'Regenerate Clusters';
   }
 
   function growCluster(gx, gy, color) {
@@ -1558,35 +1238,21 @@
 
     const queue = [{ x: gx, y: gy }];
     
-    // Reduce cluster size if head is detected
-    let baseSize = 0.12;
-    if (referenceImage && headPosition) {
-        // Reduce base size by up to 40% depending on head avoidance strength
-        baseSize *= (1 - (headAvoidanceStrength / 100) * 0.4);
-    }
-    const size = Math.floor(gridCount * gridCount * (baseSize + Math.random() * 0.06));
-    
-    // Adjust density based on head presence
-    let densityVal = parseInt(document.getElementById('density').value) / 100;
-    if (referenceImage && headPosition) {
-        // Reduce density by up to 30% depending on head avoidance strength
-        densityVal *= (1 - (headAvoidanceStrength / 100) * 0.3);
-    }
-
-    const bottomBiasVal = parseInt(document.getElementById('bottomBias').value) / 100;
-    const rectBiasVal = parseInt(document.getElementById('rectBias').value) / 100;
-    const compactnessVal = compactnessBias / 100;
+    const baseSize = 0.12;
+    const size = Math.min(Math.floor(gridCountX * gridCountY * (baseSize + Math.random() * 0.06)), 2000);
     const isBlocky = document.getElementById('blockyShapes').checked;
 
     // First phase: Grow the initial shape
     while (clusterSet.size < size && queue.length > 0) {
         const idx = Math.floor(Math.random() * queue.length);
-        const cell = queue.splice(idx, 1)[0];
+        const cell = queue[idx];
+        queue[idx] = queue[queue.length - 1];
+        queue.pop();
         const key = `${cell.x},${cell.y}`;
 
-        if (!clusterSet.has(key) && 
-            cell.x >= 0 && cell.x < gridCount &&
-            cell.y >= 0 && cell.y < gridCount
+        if (!clusterSet.has(key) &&
+            cell.x >= 0 && cell.x < gridCountX &&
+            cell.y >= 0 && cell.y < gridCountY
         ) {
             if (isBlocky) {
                 // Try to grow in rectangular patterns
@@ -1602,7 +1268,7 @@
                     const newY = cell.y + (isVertical ? i : 0);
                     const newKey = `${newX},${newY}`;
                     
-                    if (newX >= gridCount || newY >= gridCount || clusterSet.has(newKey)) {
+                    if (newX >= gridCountX || newY >= gridCountY || clusterSet.has(newKey)) {
                         canGrow = false;
                     } else {
                         newCells.push({ x: newX, y: newY, key: newKey });
@@ -1626,7 +1292,7 @@
                         perpDirs.forEach(dir => {
                             const nx = nc.x + dir.x;
                             const ny = nc.y + dir.y;
-                            if (nx >= 0 && nx < gridCount && ny >= 0 && ny < gridCount) {
+                            if (nx >= 0 && nx < gridCountX && ny >= 0 && ny < gridCountY) {
                                 queue.push({ x: nx, y: ny });
                             }
                         });
@@ -1638,13 +1304,13 @@
                     boundingBox.maxX = Math.max(boundingBox.maxX, cell.x);
                     boundingBox.minY = Math.min(boundingBox.minY, cell.y);
                     boundingBox.maxY = Math.max(boundingBox.maxY, cell.y);
-                    
+
                     // Add orthogonal neighbors to queue
-                    [{ x: -1, y: 0 }, { x: 1, y: 0 }, 
+                    [{ x: -1, y: 0 }, { x: 1, y: 0 },
                      { x: 0, y: -1 }, { x: 0, y: 1 }].forEach(dir => {
                         const nx = cell.x + dir.x;
                         const ny = cell.y + dir.y;
-                        if (nx >= 0 && nx < gridCount && ny >= 0 && ny < gridCount) {
+                        if (nx >= 0 && nx < gridCountX && ny >= 0 && ny < gridCountY) {
                             queue.push({ x: nx, y: ny });
                         }
                     });
@@ -1658,48 +1324,29 @@
 
     // After the first growth phase and before converting to rectangles, add this hole-filling step
     if (isBlocky) {
-        // Fill holes first
+        // Compute bounds once — holes can't expand the bounding box
+        let bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity;
+        clusterSet.forEach(key => {
+            const c = key.indexOf(',');
+            const x = +key.slice(0, c), y = +key.slice(c + 1);
+            if (x < bMinX) bMinX = x; if (x > bMaxX) bMaxX = x;
+            if (y < bMinY) bMinY = y; if (y > bMaxY) bMaxY = y;
+        });
+
         let holesFilled;
         do {
             holesFilled = false;
-            
-            // Get the bounds of the current shape
-            const points = Array.from(clusterSet).map(key => {
-                const [x, y] = key.split(',').map(Number);
-                return { x, y };
-            });
-            
-            const bounds = {
-                minX: Math.min(...points.map(p => p.x)),
-                maxX: Math.max(...points.map(p => p.x)),
-                minY: Math.min(...points.map(p => p.y)),
-                maxY: Math.max(...points.map(p => p.y))
-            };
-
-            // Check each cell within the bounds
-            for (let x = bounds.minX; x <= bounds.maxX; x++) {
-                for (let y = bounds.minY; y <= bounds.maxY; y++) {
+            for (let x = bMinX; x <= bMaxX; x++) {
+                for (let y = bMinY; y <= bMaxY; y++) {
                     const key = `${x},${y}`;
                     if (!clusterSet.has(key)) {
-                        // Count occupied neighbors (orthogonal only for blocky shapes)
-                        const neighbors = [
-                            `${x-1},${y}`,
-                            `${x+1},${y}`,
-                            `${x},${y-1}`,
-                            `${x},${y+1}`
-                        ];
-                        
-                        const occupiedNeighbors = neighbors.filter(n => clusterSet.has(n)).length;
-                        
-                        // If cell has 3 or more occupied neighbors, fill it
-                        if (occupiedNeighbors >= 3) {
-                            clusterSet.add(key);
-                            holesFilled = true;
-                        }
-                        // Also fill if surrounded on opposite sides
-                        else if (
-                            (clusterSet.has(`${x-1},${y}`) && clusterSet.has(`${x+1},${y}`)) ||
-                            (clusterSet.has(`${x},${y-1}`) && clusterSet.has(`${x},${y+1}`))
+                        const n = (clusterSet.has(`${x-1},${y}`) ? 1 : 0)
+                                + (clusterSet.has(`${x+1},${y}`) ? 1 : 0)
+                                + (clusterSet.has(`${x},${y-1}`) ? 1 : 0)
+                                + (clusterSet.has(`${x},${y+1}`) ? 1 : 0);
+                        if (n >= 3
+                            || (clusterSet.has(`${x-1},${y}`) && clusterSet.has(`${x+1},${y}`))
+                            || (clusterSet.has(`${x},${y-1}`) && clusterSet.has(`${x},${y+1}`))
                         ) {
                             clusterSet.add(key);
                             holesFilled = true;
@@ -1710,31 +1357,18 @@
         } while (holesFilled);
 
         // Additional pass to fill small 1x1 holes
-        const points = Array.from(clusterSet).map(key => {
-            const [x, y] = key.split(',').map(Number);
-            return { x, y };
-        });
-        
-        points.forEach(point => {
-            // Check each adjacent cell
-            [[-1,0], [1,0], [0,-1], [0,1]].forEach(([dx, dy]) => {
-                const nx = point.x + dx;
-                const ny = point.y + dy;
-                const key = `${nx},${ny}`;
-                
-                if (!clusterSet.has(key)) {
-                    // Count diagonal neighbors of this empty cell
-                    let diagonalCount = 0;
-                    [[-1,-1], [-1,1], [1,-1], [1,1]].forEach(([ddx, ddy]) => {
-                        if (clusterSet.has(`${nx+ddx},${ny+ddy}`)) {
-                            diagonalCount++;
-                        }
-                    });
-                    
-                    // Fill if surrounded by diagonal neighbors
-                    if (diagonalCount >= 3) {
-                        clusterSet.add(key);
-                    }
+        clusterSet.forEach(key => {
+            const c = key.indexOf(',');
+            const px = +key.slice(0, c), py = +key.slice(c + 1);
+            [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx, dy]) => {
+                const nx = px + dx, ny = py + dy;
+                const nkey = `${nx},${ny}`;
+                if (!clusterSet.has(nkey)) {
+                    const diag = (clusterSet.has(`${nx-1},${ny-1}`) ? 1 : 0)
+                               + (clusterSet.has(`${nx-1},${ny+1}`) ? 1 : 0)
+                               + (clusterSet.has(`${nx+1},${ny-1}`) ? 1 : 0)
+                               + (clusterSet.has(`${nx+1},${ny+1}`) ? 1 : 0);
+                    if (diag >= 3) clusterSet.add(nkey);
                 }
             });
         });
@@ -1785,47 +1419,34 @@
   function mergeToRectangles(points) {
     const used = new Set();
     const rectangles = [];
-    
+    const pointsSet = new Set(points.map(p => `${p.x},${p.y}`));
+
     // Sort points for consistent processing
     points.sort((a, b) => a.x - b.x || a.y - b.y);
-    
+
     // Calculate target rectangle size based on total points
     const totalPoints = points.length;
-    const targetArea = Math.ceil(Math.sqrt(totalPoints / 3)); // Aim for roughly square-ish shapes
-    
+    const targetArea = Math.ceil(Math.sqrt(totalPoints / 3));
+
     // First pass: try to create larger rectangles close to target size
     for (const point of points) {
         if (used.has(`${point.x},${point.y}`)) continue;
-        
-        // Try to grow rectangle from this point
-        let width = 1;
-        let height = 1;
+
         let bestRect = { x: point.x, y: point.y, width: 1, height: 1 };
         let bestScore = 0;
-        
-        // Try different width/height combinations
+
         for (let w = 1; w <= targetArea * 2; w++) {
             for (let h = 1; h <= targetArea * 2; h++) {
-                if (w * h > targetArea * targetArea * 1.5) continue; // Skip if too large
-                
-                // Check if we can create this rectangle
+                if (w * h > targetArea * targetArea * 1.5) continue;
+
                 let valid = true;
-                let count = 0;
-                
                 for (let dx = 0; dx < w && valid; dx++) {
                     for (let dy = 0; dy < h && valid; dy++) {
-                        const testX = point.x + dx;
-                        const testY = point.y + dy;
-                        const key = `${testX},${testY}`;
-                        
-                        if (!points.some(p => p.x === testX && p.y === testY) || used.has(key)) {
-                            valid = false;
-                        } else {
-                            count++;
-                        }
+                        const key = `${point.x + dx},${point.y + dy}`;
+                        if (!pointsSet.has(key) || used.has(key)) valid = false;
                     }
                 }
-                
+
                 if (valid) {
                     // Score this rectangle based on how close it is to target size
                     // and how "square-like" it is
@@ -1860,24 +1481,15 @@
         let height = 1;
         
         // Grow width while possible
-        while (points.some(p => 
-            p.x === point.x + width && 
-            p.y === point.y && 
-            !used.has(`${p.x},${p.y}`)
-        )) {
+        while (pointsSet.has(`${point.x + width},${point.y}`) && !used.has(`${point.x + width},${point.y}`)) {
             width++;
         }
-        
+
         // Grow height while possible for the entire width
         growHeight: while (true) {
             for (let x = point.x; x < point.x + width; x++) {
-                if (!points.some(p => 
-                    p.x === x && 
-                    p.y === point.y + height && 
-                    !used.has(`${p.x},${p.y}`)
-                )) {
-                    break growHeight;
-                }
+                const key = `${x},${point.y + height}`;
+                if (!pointsSet.has(key) || used.has(key)) break growHeight;
             }
             height++;
         }
@@ -1973,14 +1585,9 @@
   //==== 9) DRAWING ========================================================
   function redraw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Draw background image if exists
-    if (referenceImage) {
-        ctx.globalAlpha = 0.2; // Make image semi-transparent
-        ctx.drawImage(referenceImage, 0, 0, canvas.width, canvas.height);
-        ctx.globalAlpha = 1.0;
-    }
-    
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
     // 1. Draw clusters first (bottom layer)
     existingBlocks.forEach(block => {
       ctx.fillStyle = block.color;
@@ -1994,9 +1601,9 @@
     });
 
     // 3. Draw pattern overlays (middle layer)
-    if (patternOverlayEnabled && selectedClusterColor) {
+    if (patternOverlayEnabled) {
       existingBlocks.forEach((block, index) => {
-        if (block.color === selectedClusterColor) {
+        if (!selectedClusterColor || block.color === selectedClusterColor) {
           const blockId = `${block.x},${block.y}`;
           if (!patternRandomCache.has(blockId)) {
             patternRandomCache.set(blockId, Math.random() * 100 < patternCoverage);
@@ -2039,14 +1646,6 @@
       });
     }
 
-    // Draw the interactive block
-    if (!patternOverlayEnabled) {
-        ctx.fillStyle = 'rgba(0,150,255,0.2)';
-    ctx.fillRect(interactiveBlock.x, interactiveBlock.y, interactiveBlock.w, interactiveBlock.h);
-        ctx.strokeStyle = 'rgba(0,150,255,0.6)';
-        ctx.lineWidth = 2;
-    ctx.strokeRect(interactiveBlock.x, interactiveBlock.y, interactiveBlock.w, interactiveBlock.h);
-    }
   }
 
   function drawPatternOverlay(x, y, w, h) {
@@ -2077,7 +1676,7 @@
       if (!isVisible) return;
     }
 
-    const patternType = document.getElementById('patternType').value;
+    const patternType = selectedPatternType;
     ctx.save();
     ctx.translate(x + w/2, y + h/2); // Translate to center
     ctx.rotate(rotation * Math.PI / 180); // Apply rotation
@@ -2089,7 +1688,7 @@
         drawCrossPattern(w, h);
         break;
       case 'line':
-        drawStripesPattern(w, h);
+        drawHorizontalLinesPattern(w, h);
         break;
       case 'dot':
         drawDotsPattern(w, h);
@@ -2134,11 +1733,23 @@
     }
   }
 
-  function drawStripesPattern(w, h) {
-    const size = 10;
+  function drawHorizontalLinesPattern(w, h) {
+    const spacing = 10 * (100 / patternDensity);
     ctx.strokeStyle = patternStrokeColor;
     ctx.lineWidth = patternStrokeSize;
-    for (let i = 0; i < w; i += size) {
+    for (let j = 0; j < h; j += spacing) {
+      ctx.beginPath();
+      ctx.moveTo(0, j);
+      ctx.lineTo(w, j);
+      ctx.stroke();
+    }
+  }
+
+  function drawStripesPattern(w, h) {
+    const spacing = 10 * (100 / patternDensity);
+    ctx.strokeStyle = patternStrokeColor;
+    ctx.lineWidth = patternStrokeSize;
+    for (let i = 0; i < w; i += spacing) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
       ctx.lineTo(i, h);
@@ -2181,10 +1792,10 @@
   }
 
   function drawDiagonalPattern(w, h) {
-    const size = 10;
+    const spacing = 10 * (100 / patternDensity);
     ctx.strokeStyle = patternStrokeColor;
     ctx.lineWidth = patternStrokeSize;
-    for (let i = -h; i < w; i += size) {
+    for (let i = -h; i < w; i += spacing) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
       ctx.lineTo(i + h, h);
@@ -2193,11 +1804,11 @@
   }
 
   function drawCheckerboardPattern(w, h) {
-    const size = 10;
+    const size = 10 * (100 / patternDensity);
     ctx.fillStyle = patternStrokeColor;
     for (let i = 0; i < w; i += size) {
       for (let j = 0; j < h; j += size) {
-        if ((i / size + j / size) % 2 === 0) {
+        if (Math.round(i / size + j / size) % 2 === 0) {
           ctx.fillRect(i, j, size, size);
         }
       }
@@ -2238,15 +1849,16 @@
   function drawGrid() {
     ctx.strokeStyle = '#ddd';
     ctx.lineWidth   = 1;
-    for (let i = 0; i <= canvasSize; i += blockSize) {
+    for (let i = 0; i <= canvasWidth; i += blockSize) {
       ctx.beginPath();
       ctx.moveTo(i, 0);
-      ctx.lineTo(i, canvasSize);
+      ctx.lineTo(i, canvasHeight);
       ctx.stroke();
-
+    }
+    for (let i = 0; i <= canvasHeight; i += blockSize) {
       ctx.beginPath();
       ctx.moveTo(0, i);
-      ctx.lineTo(canvasSize, i);
+      ctx.lineTo(canvasWidth, i);
       ctx.stroke();
     }
   }
@@ -2267,57 +1879,35 @@
   }
 
   function generateFullSVG() {
-    const svgParts = [];
-    const patternType = document.getElementById('patternType').value;
-    const strokeColor = document.getElementById('patternStrokeColor').value;
-    const strokeWidth = document.getElementById('patternStrokeSize').value;
+    const patternType = selectedPatternType;
+    const strokeColor = patternStrokeColor;
+    const strokeWidth = 1;
 
-    // 1. Add clusters (bottom layer)
-    existingBlocks.forEach(sh => {
-      svgParts.push(`
-        <rect x="${sh.x}" y="${sh.y}" width="${sh.w}" height="${sh.h}" fill="${sh.color}" />
-      `);
+    // 1. Clusters layer — one <g> per cluster, blocks merged into a single <path>
+    const clusterGroups = clusterBlockGroups.map((group, i) => {
+      const d = group.blocks.map(b =>
+        `M${b.x} ${b.y}h${b.w}v${b.h}h-${b.w}Z`
+      ).join('');
+      return `<g id="cluster-${i + 1}">\n  <path d="${d}" fill="${group.color}"/>\n</g>`;
     });
 
-    // 2. Add pattern overlay (middle layer)
-    if (patternOverlayEnabled && selectedClusterColor) {
-      existingBlocks.forEach((sh, index) => {
-        if (sh.color === selectedClusterColor) {
-          const blockId = `${sh.x},${sh.y}`;
-          if (!patternRandomCache.has(blockId)) {
-            patternRandomCache.set(blockId, Math.random() * 100 < patternCoverage);
-          }
-          
-          if (patternRandomCache.get(blockId)) {
-            if (!visibleNodesOnly || !existingBlocks.slice(index + 1).some(laterBlock => 
-              laterBlock.x <= sh.x && laterBlock.x + laterBlock.w >= sh.x + sh.w &&
-              laterBlock.y <= sh.y && laterBlock.y + laterBlock.h >= sh.y + sh.h
-            )) {
-              svgParts.push(generatePatternSVG(sh.x, sh.y, sh.w, sh.h, patternType, strokeColor, strokeWidth));
-            }
-          }
+    // 2. Pattern layer — all pattern elements in a single <g>
+    let patternLayerContent = '';
+    if (patternOverlayEnabled) {
+      const patternParts = [];
+      existingBlocks.forEach(sh => {
+        const blockId = `${sh.x},${sh.y}`;
+        if (!patternRandomCache.has(blockId)) {
+          patternRandomCache.set(blockId, Math.random() * 100 < patternCoverage);
+        }
+        if (patternRandomCache.get(blockId)) {
+          patternParts.push(generatePatternSVG(sh.x, sh.y, sh.w, sh.h, patternType, strokeColor, strokeWidth));
         }
       });
+      patternLayerContent = `<g id="pattern">\n${patternParts.join('\n')}\n</g>`;
     }
 
-    // 3. Add polygons and nodes (top layer)
-    userPolygons.forEach(poly => {
-      const points = poly.points.map(pt => `${pt.x},${pt.y}`).join(' ');
-      svgParts.push(`
-        <polygon points="${points}" fill="${poly.color}" stroke="${poly.color}" stroke-width="2" />
-      `);
-    });
-
-    if (brushMode === 'polygon') {
-      const nodeList = getAllBlockNodes(nodeType);
-      nodeList.forEach(pt => {
-        svgParts.push(`
-          <circle cx="${pt.x}" cy="${pt.y}" r="${polygonCornerSize}" fill="${cornerColor}" />
-        `);
-      });
-    }
-
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasSize}" height="${canvasSize}">${svgParts.join('')}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth}" height="${canvasHeight}">\n${clusterGroups.join('\n')}\n${patternLayerContent}\n</svg>`;
   }
 
   function generatePatternSVG(x, y, w, h, patternType, strokeColor, strokeWidth) {
@@ -2456,10 +2046,7 @@
     const block = existingBlocks.find(b => isInsideRect(x, y, b));
     if (block) {
       selectedClusterColor = block.color;
-        currentColor = block.color; // Update current color to match selected cluster
-        colorSelect.value = block.color; // Update color select dropdown
-        patternStrokeColor = block.color; // Also update pattern stroke color
-        document.getElementById('patternStrokeColor').value = block.color; // Update pattern color input
+      currentColor = block.color;
     } else {
       selectedClusterColor = null;
     }
@@ -2467,18 +2054,13 @@
   }
 
   function populateColorPresets() {
-    const cornerColorPreset = document.getElementById('cornerColorPreset');
-    const patternStrokeColorPreset = document.getElementById('patternStrokeColorPreset');
     const patternColorPresets = document.getElementById('patternColorPresets');
+    if (!patternColorPresets) return;
     const uniqueColors = [...new Set(existingBlocks.map(block => block.color))];
 
-    // Clear existing presets
-    cornerColorPreset.innerHTML = '';
-    patternStrokeColorPreset.innerHTML = '';
     patternColorPresets.innerHTML = '';
 
     uniqueColors.forEach(color => {
-      // Create color button for pattern overlay
       const colorBtn = document.createElement('button');
       colorBtn.style.width = '24px';
       colorBtn.style.height = '24px';
@@ -2488,50 +2070,18 @@
       colorBtn.style.cursor = 'pointer';
       colorBtn.style.padding = '0';
       colorBtn.title = color;
-      
-      // Update click handler
+
       colorBtn.onclick = () => {
           if (!patternOverlayEnabled) {
               patternOverlayEnabled = true;
-              const toggleBtn = document.getElementById('togglePatternBtn');
-              toggleBtn.classList.add('active');
-              toggleBtn.style.backgroundColor = '#2a3592';
-              toggleBtn.style.color = 'white';
               canvas.style.cursor = 'pointer';
           }
-          
           patternStrokeColor = color;
-        document.getElementById('patternStrokeColor').value = color;
           patternColorManuallySelected = true;
-          
-        redraw();
+          redraw();
       };
-      
+
       patternColorPresets.appendChild(colorBtn);
-
-      // Add to dropdown presets
-      const option1 = document.createElement('option');
-      option1.value = color;
-      option1.textContent = color;
-      cornerColorPreset.appendChild(option1);
-
-      const option2 = document.createElement('option');
-      option2.value = color;
-      option2.textContent = color;
-      patternStrokeColorPreset.appendChild(option2);
-    });
-
-    // Add event listeners for dropdowns
-    cornerColorPreset.addEventListener('change', (e) => {
-      document.getElementById('cornerColor').value = e.target.value;
-      redraw();
-    });
-
-    patternStrokeColorPreset.addEventListener('change', (e) => {
-      document.getElementById('patternStrokeColor').value = e.target.value;
-        patternStrokeColor = e.target.value;
-        patternColorManuallySelected = true;
-      redraw();
     });
   }
 
@@ -2567,8 +2117,8 @@
           neighbors.forEach(n => {
             const key = `${n.x},${n.y}`;
             if (!existingPositions.has(key) && 
-                n.x >= 0 && n.x < canvasSize && 
-                n.y >= 0 && n.y < canvasSize) {
+                n.x >= 0 && n.x < canvasWidth &&
+                n.y >= 0 && n.y < canvasHeight) {
               growthQueue.push(n);
             }
           });
@@ -2613,117 +2163,32 @@
   drawGrid();
   redraw();
 
-  // Update the compactness slider event listener
-  document.getElementById('compactness').addEventListener('input', function(e) {
-    compactnessBias = parseInt(e.target.value);
-    document.getElementById('compactnessValue').textContent = compactnessBias;
-    // Clear any existing clusters when slider changes
-    existingBlocks = [];
-    redraw();
-  });
-
-  // Add event listener for cluster amount slider
-  document.getElementById('clusterAmount').addEventListener('input', function(e) {
-    const value = parseInt(e.target.value);
-    let description;
-    
-    switch(value) {
-      case 1:
-        description = "Single";
-        break;
-      case 2:
-        description = "Pair";
-        break;
-      case 3:
-        description = "Very Few";
-        break;
-      case 4:
-        description = "Few";
-        break;
-      case 5:
-        description = "Several";
-        break;
-      case 6:
-        description = "Many";
-        break;
-      case 7:
-        description = "Lots";
-        break;
-      case 8:
-        description = "Maximum";
-        break;
-      default:
-        description = "Few";
-    }
-    
-    document.getElementById('clusterValue').textContent = `${description} (${value})`;
-  });
-
-  // Add to the button container div, after the existing buttons
-  function addRandomizeButton() {
-    const buttonContainer = document.querySelector('.button-container');
-    const randomizeBtn = document.createElement('button');
-    randomizeBtn.id = 'randomizeBtn';
-    randomizeBtn.textContent = "I'm Feeling Lucky";
-    randomizeBtn.addEventListener('click', randomizeAllSliders);
-    buttonContainer.appendChild(randomizeBtn);
+  // Cluster counter buttons
+  function setClusterCount(value) {
+    value = Math.min(8, Math.max(1, value));
+    document.getElementById('clusterAmount').value = value;
+    document.getElementById('clusterValue').textContent = value;
+    debouncedGenerate();
   }
 
-  // Add this function to handle the randomization
+  document.getElementById('clusterDown').addEventListener('click', function() {
+    setClusterCount(parseInt(document.getElementById('clusterAmount').value) - 1);
+  });
+
+  document.getElementById('clusterUp').addEventListener('click', function() {
+    setClusterCount(parseInt(document.getElementById('clusterAmount').value) + 1);
+  });
+
   function randomizeAllSliders() {
-    // Define sliders and their min/max values - only cluster generation settings
-    const sliders = [
-        { id: 'clusterAmount', min: 1, max: 8 },
-        { id: 'density', min: 30, max: 100 },
-        { id: 'bottomBias', min: 0, max: 100 },
-        { id: 'rectBias', min: 0, max: 100 },
-        { id: 'compactness', min: 0, max: 100 }
-    ];
-
-    // Randomize each slider
-    sliders.forEach(slider => {
-        const element = document.getElementById(slider.id);
-        const randomValue = Math.floor(Math.random() * (slider.max - slider.min + 1)) + slider.min;
-        element.value = randomValue;
-        
-        // Trigger the input event to update any associated displays
-        const event = new Event('input', { bubbles: true });
-        element.dispatchEvent(event);
-    });
-
-    // Generate new clusters with the random values
-    generateClusters();
+    const count = Math.floor(Math.random() * 8) + 1;
+    document.getElementById('clusterAmount').value = count;
+    document.getElementById('clusterValue').textContent = count;
+    generateClusters(true);
   }
 
-  // Call this after the DOM is loaded
-  addRandomizeButton();
+  document.getElementById('randomizeBtn').addEventListener('click', randomizeAllSliders);
 
-  // Add to the existing style section
-  function addRandomizeButtonStyle() {
-    const style = document.createElement('style');
-    style.textContent = `
-        #randomizeBtn {
-            background-color: #4CAF50;
-        }
-        #randomizeBtn:hover {
-            background-color: #45a049;
-        }
-    `;
-    document.head.appendChild(style);
-  }
-
-  // Call this after the DOM is loaded
-  addRandomizeButtonStyle();
-
-  // Add to the button container, after the other buttons
-  function addExplodeButton() {
-    const buttonContainer = document.querySelector('.button-container');
-    const explodeBtn = document.createElement('button');
-    explodeBtn.id = 'explodeBtn';
-    explodeBtn.textContent = "Explode";
-    explodeBtn.addEventListener('click', explodeClusters);
-    buttonContainer.appendChild(explodeBtn);
-  }
+  document.getElementById('explodeBtn').addEventListener('click', explodeClusters);
 
   // Add the explosion logic
   function explodeClusters() {
@@ -2749,7 +2214,7 @@
     const overallCenterY = Object.values(clusterCenters).reduce((sum, c) => sum + c.y, 0) / Object.keys(clusterCenters).length;
 
     // Get primitive size for explosion force
-    const primitiveSize = parseInt(document.getElementById('primitiveWidth').value);
+    const primitiveSize = blockSize;
     
     // Push clusters away from center
     Object.entries(clusters).forEach(([color, blocks]) => {
@@ -2760,7 +2225,7 @@
         
         // Use primitive size as base unit for explosion force
         // Move by a multiple of the primitive size
-        const pushForce = primitiveSize * 3; // Move by 3 primitive units
+        const pushForce = primitiveSize * 1; // Move by 1 primitive unit
         
         const normalizedDx = (dx / dist) * pushForce;
         const normalizedDy = (dy / dist) * pushForce;
@@ -2774,9 +2239,9 @@
             block.y += moveY;
 
             // Keep blocks within canvas bounds, snapped to primitive grid
-            block.x = Math.max(0, Math.min(canvasSize - block.w, 
+            block.x = Math.max(0, Math.min(canvasWidth - block.w,
                 Math.round(block.x / primitiveSize) * primitiveSize));
-            block.y = Math.max(0, Math.min(canvasSize - block.h, 
+            block.y = Math.max(0, Math.min(canvasHeight - block.h,
                 Math.round(block.y / primitiveSize) * primitiveSize));
         });
     });
@@ -2784,489 +2249,24 @@
     redraw();
   }
 
-  // Add CSS for the explode button
-  function addExplodeButtonStyle() {
-    const style = document.createElement('style');
-    style.textContent = `
-        #explodeBtn {
-            background-color: #ff4444;
-        }
-        #explodeBtn:hover {
-            background-color: #ff2222;
-        }
-    `;
-    document.head.appendChild(style);
-  }
 
-  // Call these after the DOM is loaded
-  addExplodeButton();
-  addExplodeButtonStyle();
 
-  // ... existing code ...
-  document.getElementById('bottomBias').addEventListener('input', function(e) {
-    const value = parseInt(e.target.value);
-    document.getElementById('biasValue').textContent = value;
-  });
 
-  function hexToRgb(hex) {
-    // Remove the # if present
-    hex = hex.replace('#', '');
-    
-    // Parse the hex values
-    const r = parseInt(hex.substring(0, 2), 16);
-    const g = parseInt(hex.substring(2, 4), 16);
-    const b = parseInt(hex.substring(4, 6), 16);
-    
-    return `${r},${g},${b}`;
-  }
-
-  // Modify the image upload event listener
-  document.getElementById('imageUpload').addEventListener('change', async function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = async function(event) {
-            const img = new Image();
-            img.onload = function() {
-                // Create a temporary canvas for cropping
-                const tempCanvas = document.createElement('canvas');
-                const tempCtx = tempCanvas.getContext('2d');
-                tempCanvas.width = canvasSize;
-                tempCanvas.height = canvasSize;
-
-                // Calculate crop dimensions
-                let sourceX = 0;
-                let sourceY = 0;
-                let sourceWidth = img.width;
-                let sourceHeight = img.height;
-
-                // If image is larger than canvas, crop from center
-                if (img.width > canvasSize || img.height > canvasSize) {
-                    if (img.width / img.height > canvasSize / canvasSize) {
-                        // Image is wider than canvas ratio
-                        sourceWidth = (img.height * canvasSize) / canvasSize;
-                        sourceX = (img.width - sourceWidth) / 2;
-                    } else {
-                        // Image is taller than canvas ratio
-                        sourceHeight = (img.width * canvasSize) / canvasSize;
-                        sourceY = (img.height - sourceHeight) / 2;
-                    }
-                }
-
-                // Draw cropped image to temp canvas
-                tempCtx.drawImage(img,
-                    sourceX, sourceY, sourceWidth, sourceHeight,
-                    0, 0, canvasSize, canvasSize
-                );
-
-                // Create new image from cropped canvas
-                const croppedImg = new Image();
-                croppedImg.onload = function() {
-                    referenceImage = croppedImg;
-                    
-                    // Show preview
-                    const preview = document.getElementById('imagePreview');
-                    preview.src = croppedImg.src;
-                    preview.style.display = 'block';
-                    
-            redraw();
-                    
-                    // Load face detection in the background
-                    loadFaceDetectionModel().then(async () => {
-                        const detection = await detectFace(croppedImg);
-                        if (detection) {
-                            headPosition = {
-                                x: detection.box.x,
-                                y: detection.box.y,
-                                width: detection.box.width,
-                                height: detection.box.height
-                            };
-                            redraw();
-                        }
-                    });
-                };
-                croppedImg.src = tempCanvas.toDataURL();
-            };
-            img.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-    
-  // Modify the head avoidance slider handler
-  document.getElementById('headAvoidance').addEventListener('input', function(e) {
-    headAvoidanceStrength = parseInt(e.target.value);
-    document.getElementById('headAvoidanceValue').textContent = headAvoidanceStrength;
-    if (referenceImage && headPosition && savedConfiguration) {
-        // Reset blocks to their original positions
-        existingBlocks = savedConfiguration.blocks.map(block => ({
-            x: block.x,
-            y: block.y,
-            w: block.w,
-            h: block.h,
-            color: block.color
-        }));
-        adjustBlocksForHead();
-        redraw();
-    }
-  });
-
-  // Modify the head circle bias slider handler
-  document.getElementById('headCircle').addEventListener('input', function(e) {
-    headCircleBias = parseInt(e.target.value);
-    document.getElementById('headCircleValue').textContent = headCircleBias;
-    if (referenceImage && headPosition && savedConfiguration) {
-        // Reset blocks to their original positions
-        existingBlocks = savedConfiguration.blocks.map(block => ({
-            x: block.x,
-            y: block.y,
-            w: block.w,
-            h: block.h,
-            color: block.color
-        }));
-        adjustBlocksForHead();
-      redraw();
-    }
-  });
-
-  // Add this new function to adjust blocks based on head position
-  function adjustBlocksForHead() {
-    if (!headPosition) return;
-
-    const centerX = headPosition.x + headPosition.width/2;
-    const centerY = headPosition.y + headPosition.height/2;
-    const radius = Math.max(headPosition.width, headPosition.height);
-
-    // Increase iterations for stronger effect
-    const iterations = 5;
-    for (let iter = 0; iter < iterations; iter++) {
-        existingBlocks.forEach(block => {
-            const blockCenterX = block.x + block.w/2;
-            const blockCenterY = block.y + block.h/2;
-            
-            const dx = blockCenterX - centerX;
-            const dy = blockCenterY - centerY;
-            const distance = Math.sqrt(dx*dx + dy*dy);
-            
-            // Larger avoidance radius
-            const avoidanceRadius = radius * (6 + headAvoidanceStrength / 15);
-            
-            if (distance < avoidanceRadius) {
-                // Stronger exponential force
-                const forceFactor = Math.pow(1 - distance/avoidanceRadius, 3) * headAvoidanceStrength;
-                const pushForce = (avoidanceRadius - distance) * forceFactor * 1.5;
-                
-                // Increased minimum distance
-                const minDistance = radius * 4;
-                const angle = Math.atan2(dy, dx);
-                
-                if (distance < minDistance) {
-                    // Much stronger emergency force
-                    const emergencyForce = (minDistance - distance) * 3;
-                    block.x += Math.cos(angle) * emergencyForce;
-                    block.y += Math.sin(angle) * emergencyForce;
-                } else {
-                    block.x += Math.cos(angle) * pushForce;
-                    block.y += Math.sin(angle) * pushForce;
-                }
-                
-                // Snap to grid
-                block.x = Math.max(0, Math.min(canvasSize - block.w, 
-                    Math.round(block.x / blockSize) * blockSize));
-                block.y = Math.max(0, Math.min(canvasSize - block.h, 
-                    Math.round(block.y / blockSize) * blockSize));
-            }
-            
-            // Enhanced circle bias
-            if (headCircleBias > 0) {
-                const targetRadius = radius * (8 + headCircleBias / 15);
-                const diff = targetRadius - distance;
-                const pullForce = diff * (headCircleBias / 15);
-                
-                const angle = Math.atan2(dy, dx);
-                block.x += Math.cos(angle) * pullForce;
-                block.y += Math.sin(angle) * pullForce;
-                
-                // Snap to grid
-                block.x = Math.max(0, Math.min(canvasSize - block.w, 
-                    Math.round(block.x / blockSize) * blockSize));
-                block.y = Math.max(0, Math.min(canvasSize - block.h, 
-                    Math.round(block.y / blockSize) * blockSize));
-            }
-        });
-    }
-  }
-
-  // Update isNearHead for more accurate initial placement
-  function isNearHead(x, y) {
-    if (!headPosition) return false;
-    
-    const centerX = headPosition.x + headPosition.width/2;
-    const centerY = headPosition.y + headPosition.height/2;
-    const dx = x - centerX;
-    const dy = y - centerY;
-    const distance = Math.sqrt(dx*dx + dy*dy);
-    
-    // Much larger avoidance radius for initial placement
-    const avoidanceRadius = Math.max(headPosition.width, headPosition.height) * 5;
-    
-    // Add additional check for the area above the head
-    const isAboveHead = y < headPosition.y - headPosition.height * 0.3;
-    
-    return distance < avoidanceRadius || isAboveHead;
-  }
-
-  // Add face detection setup
-  async function loadFaceDetectionModel() {
-    // Load face-api.js from CDN
-    if (!window.faceapi) {
-        await loadScript('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js');
-        await faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights/');
-    }
-  }
-
-  // Update the detectFace function to create an oval area when no face is detected
-  async function detectFace(img) {
-    // Try to detect face first
-    const detection = await faceapi.detectSingleFace(img).withFaceLandmarks();
-
-    if (detection) {
-        // If face detected, use expanded face box
-        const box = detection.detection.box;
-        const expandedBox = {
-            x: box.x - (box.width * 0.3),
-            y: box.y - (box.height * 0.5),
-            width: box.width * 1.6,
-            height: box.height * 1.8
-        };
-
-        // Ensure box stays within canvas bounds
-        expandedBox.x = Math.max(0, expandedBox.x);
-        expandedBox.y = Math.max(0, expandedBox.y);
-        expandedBox.width = Math.min(canvasSize - expandedBox.x, expandedBox.width);
-        expandedBox.height = Math.min(canvasSize - expandedBox.y, expandedBox.height);
-
-        return {
-            box: expandedBox,
-            landmarks: detection.landmarks,
-            isCenterOval: false
-        };
-    } else {
-        // If no face detected, create oval area in center
-        const centerBox = {
-        x: canvasSize * 0.3,
-            y: canvasSize * 0.25,
-        width: canvasSize * 0.4,
-            height: canvasSize * 0.5
-        };
-
-        return {
-            box: centerBox,
-            landmarks: null,
-            isCenterOval: true
-        };
-    }
-  }
-
-  // Update the adjustBlocksForHead function for more organic oval avoidance
-  function adjustBlocksForHead() {
-    if (!headPosition) return;
-
-    const centerX = headPosition.x + headPosition.width/2;
-    const centerY = headPosition.y + headPosition.height/2;
-    const radiusX = headPosition.width * 1.2;  // Wider oval
-    const radiusY = headPosition.height * 1.4; // Taller oval
-
-    // Multiple iterations for smoother distribution
-    const iterations = 5;
-    for (let iter = 0; iter < iterations; iter++) {
-        existingBlocks.forEach(block => {
-            const blockCenterX = block.x + block.w/2;
-            const blockCenterY = block.y + block.h/2;
-            
-            // Calculate normalized distance for oval shape
-            const dx = blockCenterX - centerX;
-            const dy = blockCenterY - centerY;
-            const normalizedDist = Math.sqrt(
-                Math.pow(dx / radiusX, 2) + 
-                Math.pow(dy / radiusY, 2)
-            );
-            
-            // Add some noise for organic feel
-            const noise = Math.sin(blockCenterX * 0.1) * 0.2 + 
-                         Math.cos(blockCenterY * 0.1) * 0.2;
-            
-            // Adjust avoidance radius with noise
-            const avoidanceRadius = 1.5 + (headAvoidanceStrength / 50) + noise;
-            
-            if (normalizedDist < avoidanceRadius) {
-                // Calculate force with smooth falloff
-                const forceFactor = Math.pow(1 - normalizedDist/avoidanceRadius, 2) * 
-                                  headAvoidanceStrength * (1 + noise * 0.5);
-                
-                // Calculate push direction maintaining oval shape
-                let pushX = (dx / radiusX) * forceFactor * radiusX;
-                let pushY = (dy / radiusY) * forceFactor * radiusY;
-                
-                // Add slight randomization for organic movement
-                pushX += (Math.random() - 0.5) * blockSize * 0.2;
-                pushY += (Math.random() - 0.5) * blockSize * 0.2;
-                
-                // Apply force
-                block.x += pushX;
-                block.y += pushY;
-                
-                // Snap to grid with slight offset for organic feel
-                const offsetX = (Math.random() - 0.5) * blockSize * 0.1;
-                const offsetY = (Math.random() - 0.5) * blockSize * 0.1;
-                
-                block.x = Math.max(0, Math.min(canvasSize - block.w, 
-                    Math.round((block.x + offsetX) / blockSize) * blockSize));
-                block.y = Math.max(0, Math.min(canvasSize - block.h, 
-                    Math.round((block.y + offsetY) / blockSize) * blockSize));
-            }
-            
-            // Add subtle circular tendency for organic flow
-            if (headCircleBias > 0) {
-                const angle = Math.atan2(dy, dx);
-                const targetRadius = Math.max(radiusX, radiusY) * 
-                                   (1.5 + headCircleBias / 50);
-                const dist = Math.sqrt(dx*dx + dy*dy);
-                const pull = (targetRadius - dist) * (headCircleBias / 100);
-                
-                block.x += Math.cos(angle) * pull * (1 + noise * 0.3);
-                block.y += Math.sin(angle) * pull * (1 + noise * 0.3);
-                
-                // Keep within bounds
-                block.x = Math.max(0, Math.min(canvasSize - block.w, block.x));
-                block.y = Math.max(0, Math.min(canvasSize - block.h, block.y));
-            }
-        });
-    }
-  }
-
-  // Update isNearHead for oval-shaped initial avoidance
-  function isNearHead(x, y) {
-    if (!headPosition) return false;
-    
-    const centerX = headPosition.x + headPosition.width/2;
-    const centerY = headPosition.y + headPosition.height/2;
-    const radiusX = headPosition.width * 1.5;  // Wider initial avoidance
-    const radiusY = headPosition.height * 1.7; // Taller initial avoidance
-    
-    // Calculate normalized distance for oval shape
-    const dx = x - centerX;
-    const dy = y - centerY;
-    const normalizedDist = Math.sqrt(
-        Math.pow(dx / radiusX, 2) + 
-        Math.pow(dy / radiusY, 2)
-    );
-    
-    // Add noise for organic boundary
-    const noise = Math.sin(x * 0.1) * 0.2 + Math.cos(y * 0.1) * 0.2;
-    const avoidanceRadius = 1.8 + noise; // Larger initial avoidance with noise
-    
-    return normalizedDist < avoidanceRadius;
-  }
-
-  // Helper function to load scripts
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.appendChild(script);
-    });
-  }
-
-  // Add the event listener and function for the update button
-  document.getElementById('refineBtn').addEventListener('click', function() {
-    if (existingBlocks.length > 0) {
-        // Get unique colors from current blocks
-        const uniqueColors = [...new Set(existingBlocks.map(block => block.color))];
-        
-        // Clear existing blocks
-        existingBlocks = [];
-        
-        // Generate new clusters with existing colors
-        const clusterCount = uniqueColors.length;
-        
-        // Generate cluster positions
-        const clusters = [];
-        uniqueColors.forEach(color => {
-            const gx = Math.floor(Math.random() * gridCount);
-            const gy = Math.floor(Math.random() * gridCount);
-      
-      clusters.push({
-                x: gx,
-                y: gy,
-                color: color
-            });
-        });
-        
-        // Grow clusters with same colors
-    clusters.forEach(cluster => {
-            const blocks = growCluster(cluster.x, cluster.y, cluster.color);
-      existingBlocks.push(...blocks);
-    });
-    
-        // Save the new configuration
-    savedConfiguration = {
-      clusters: clusters,
-      blocks: existingBlocks.map(block => ({
-        x: block.x,
-        y: block.y,
-        w: block.w,
-        h: block.h,
-                color: block.color,
-        originalColor: block.color
-      }))
-    };
-        
-        // Apply head avoidance if image is loaded
-        if (referenceImage && headPosition) {
-            adjustBlocksForHead();
-        }
-    
-    populateColorPresets();
-    redraw();
-  }
-  });
-
-  // Add the drag functionality
+  // Sidebar drag functionality
   document.addEventListener('DOMContentLoaded', function() {
       const leftSidebar = document.querySelector('.left-sidebar');
-      const rightSidebar = document.querySelector('.right-sidebar');
       const mainContent = document.querySelector('.main-content');
       const leftHandle = document.querySelector('.left-handle');
-      const rightHandle = document.querySelector('.right-handle');
 
-      // Double-click handlers for quick collapse/expand
       leftHandle.addEventListener('dblclick', function() {
           leftSidebar.classList.toggle('collapsed');
-          updateMainContentMargins();
+          updateMainContentMargin();
       });
 
-      rightHandle.addEventListener('dblclick', function() {
-          rightSidebar.classList.toggle('collapsed');
-          updateMainContentMargins();
-      });
-
-      // Drag handlers for left sidebar
       leftHandle.addEventListener('mousedown', function(e) {
           isDraggingLeft = true;
           startX = e.clientX;
           startWidth = leftSidebarWidth;
-          document.body.style.cursor = 'col-resize';
-          e.preventDefault();
-      });
-
-      // Drag handlers for right sidebar
-      rightHandle.addEventListener('mousedown', function(e) {
-          isDraggingRight = true;
-          startX = e.clientX;
-          startWidth = rightSidebarWidth;
           document.body.style.cursor = 'col-resize';
           e.preventDefault();
       });
@@ -3277,181 +2277,34 @@
               if (width >= 50 && width <= 600) {
                   leftSidebarWidth = width;
                   leftSidebar.style.width = width + 'px';
-                  updateMainContentMargins();
-              }
-          } else if (isDraggingRight) {
-              const width = startWidth - (e.clientX - startX);
-              if (width >= 50 && width <= 600) {
-                  rightSidebarWidth = width;
-                  rightSidebar.style.width = width + 'px';
-                  updateMainContentMargins();
+                  updateMainContentMargin();
               }
           }
       });
 
       document.addEventListener('mouseup', function() {
           isDraggingLeft = false;
-          isDraggingRight = false;
           document.body.style.cursor = '';
       });
 
-      function updateMainContentMargins() {
-          const leftMargin = leftSidebar.classList.contains('collapsed') ? 0 : leftSidebarWidth;
-          const rightMargin = rightSidebar.classList.contains('collapsed') ? 0 : rightSidebarWidth;
-          mainContent.style.marginLeft = leftMargin + 'px';
-          mainContent.style.marginRight = rightMargin + 'px';
-          
-          // Recalculate canvas scale after sidebar changes
-          const scale = calculateCanvasScale();
-          canvas.style.transform = `scale(${scale})`;
+      function updateMainContentMargin() {
+          if (leftSidebar.classList.contains('collapsed')) {
+              mainContent.style.paddingLeft = '24px';
+          } else {
+              const sidebarRight = getSidebarRight();
+              mainContent.style.paddingLeft = sidebarRight + 'px';
+          }
+          applyCanvasScale();
       }
 
-      // Update the calculateCanvasScale function to consider collapsed states
-      function calculateCanvasScale() {
-          const mainContent = document.querySelector('.main-content');
-          const viewportWidth = mainContent.clientWidth;
-          const viewportHeight = mainContent.clientHeight;
-          
-          const scaleX = (viewportWidth - 40) / canvasSize;
-          const scaleY = (viewportHeight - 40) / canvasSize;
-          
-          return Math.min(scaleX, scaleY, 1);
-      }
-
-      // Add keyboard shortcuts for collapsing/expanding sidebars
       document.addEventListener('keydown', function(e) {
-          if (e.ctrlKey || e.metaKey) {
-              if (e.key === '[') {
-                  leftSidebar.classList.toggle('collapsed');
-                  updateMainContentMargins();
-              } else if (e.key === ']') {
-                  rightSidebar.classList.toggle('collapsed');
-                  updateMainContentMargins();
+          if ((e.ctrlKey || e.metaKey) && e.key === '[') {
+              leftSidebar.classList.toggle('collapsed');
+              updateMainContentMargin();
           }
-        }
       });
   });
 
-  // Add these functions after your existing JavaScript
-  
-  // Tab switching functionality
-  document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-          
-          tab.classList.add('active');
-          document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
-      });
-  });
-
-  // Color preset generation
-  function generateTonalColors(baseHue, count) {
-      const colors = [];
-      for (let i = 0; i < count; i++) {
-          const saturation = 70 + Math.random() * 30;
-          const lightness = 20 + (i * (60 / count));
-          colors.push(`hsl(${baseHue}, ${saturation}%, ${lightness}%)`);
-      }
-      return colors;
-  }
-
-  function generateRandomColors(count) {
-      const colors = [];
-      for (let i = 0; i < count; i++) {
-          const hue = Math.floor(Math.random() * 360);
-          const saturation = 70 + Math.random() * 30;
-          const lightness = 20 + Math.random() * 60;
-          colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
-      }
-      return colors;
-  }
-
-  // Function to create a preset
-  function createPreset(colorNames, containerId) {
-      const container = document.getElementById(containerId);
-      const preset = document.createElement('div');
-      preset.className = 'color-preset';
-      
-      const swatches = document.createElement('div');
-      swatches.className = 'color-swatches';
-      
-      colorNames.forEach(name => {
-          const swatch = document.createElement('div');
-          swatch.className = 'color-swatch';
-          swatch.style.backgroundColor = colorPalette[name];
-          swatches.appendChild(swatch);
-      });
-      
-      preset.appendChild(swatches);
-      
-      // Add click handler to apply these colors
-      preset.addEventListener('click', () => {
-          // Clear existing blocks
-          existingBlocks = [];
-          
-          // Set cluster amount
-          document.getElementById('clusterAmount').value = colorNames.length;
-          document.getElementById('clusterValue').textContent = `${colorNames.length} Clusters`;
-          
-          // Generate new clusters with these colors
-          const clusters = [];
-          
-          // Generate cluster positions
-          colorNames.forEach(name => {
-              const position = getStartPosition(clusters);
-              clusters.push({
-                  x: position.x,
-                  y: position.y,
-                  color: colorPalette[name]
-              });
-          });
-          
-          // Grow clusters
-          clusters.forEach(cluster => {
-              const blocks = growCluster(cluster.x, cluster.y, cluster.color);
-              existingBlocks.push(...blocks);
-          });
-          
-          // Save configuration
-          savedConfiguration = {
-              clusters: clusters,
-              blocks: existingBlocks.map(block => ({
-                  x: block.x,
-                  y: block.y,
-                  w: block.w,
-                  h: block.h,
-                  color: block.color,
-                  originalColor: block.color
-              }))
-          };
-          
-          // Apply head avoidance if needed
-          if (headPosition) {
-              adjustBlocksForHead();
-          }
-          
-          redraw();
-      });
-      
-      container.appendChild(preset);
-  }
-
-  // Generate all presets
-  function generateAllPresets() {
-      // Clear existing presets
-      document.getElementById('presets-3').innerHTML = '';
-      document.getElementById('presets-4').innerHTML = '';
-      document.getElementById('presets-5').innerHTML = '';
-      
-      // Generate presets for each cluster size
-      colorPresets[3].forEach(combo => createPreset(combo, 'presets-3'));
-      colorPresets[4].forEach(combo => createPreset(combo, 'presets-4'));
-      colorPresets[5].forEach(combo => createPreset(combo, 'presets-5'));
-  }
-
-  // Generate presets when the page loads
-  document.addEventListener('DOMContentLoaded', generateAllPresets);
 </script>
 </body>
 </html>
